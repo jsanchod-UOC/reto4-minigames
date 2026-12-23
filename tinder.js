@@ -141,11 +141,11 @@ function renderCurrentCard() {
   card.id = 'active-tinder-card';
   card.className = 'tinder-card bg-white rounded-3xl shadow-xl border-2 border-slate-200 p-8 flex flex-col items-center justify-center text-center';
   card.innerHTML = `
-    <div id="stamp-right" class="tinder-stamp absolute top-6 left-6 px-3 py-1 rounded-xl border-4 border-success text-success font-black text-xl uppercase -rotate-12">
-      Correct
-    </div>
-    <div id="stamp-left" class="tinder-stamp absolute top-6 right-6 px-3 py-1 rounded-xl border-4 border-danger text-danger font-black text-xl uppercase rotate-12">
+    <div id="stamp-left" class="tinder-stamp opacity-0 absolute top-6 left-6 px-3 py-1 rounded-xl border-4 border-danger text-danger font-black text-xl uppercase -rotate-12">
       Trap
+    </div>
+    <div id="stamp-right" class="tinder-stamp opacity-0 absolute top-6 right-6 px-3 py-1 rounded-xl border-4 border-success text-success font-black text-xl uppercase rotate-12">
+      Correct
     </div>
 
     <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-extrabold uppercase tracking-wider mb-6">
