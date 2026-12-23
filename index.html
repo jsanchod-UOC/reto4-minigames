@@ -68,8 +68,10 @@
       touch-action: manipulation;
     }
   </style>
-  <!-- Load external verb configuration and vocabulary list -->
-  <script src="verbs.js"></script>
+  <!-- Load external verb configuration and vocabulary list (cache-busted) -->
+  <script>
+    document.write('<script src="verbs.js?v=' + Date.now() + '"><\/script>');
+  </script>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 md:p-8 selection:bg-blue-100 selection:text-blue-900">
 
@@ -535,6 +537,8 @@
 
           state.allVerbs = parsed;
           state.unusedPool = [];
+          state.rangeFrom = 1;
+          state.rangeTo = parsed.length;
           document.getElementById('input-range-from').value = 1;
           document.getElementById('input-range-from').max = parsed.length;
           document.getElementById('input-range-to').value = parsed.length;
@@ -809,7 +813,12 @@
 
       let askPast = true;
       let askParticiple = true;
-      if (state.difficulty === 'basic') {
+      const hasParticiple = verb.participle && verb.participle.trim() !== '—' && verb.participle.trim() !== '-';
+
+      if (!hasParticiple) {
+        askPast = true;
+        askParticiple = false;
+      } else if (state.difficulty === 'basic') {
         askPast = Math.random() < 0.5;
         askParticiple = !askPast;
       }
@@ -1197,7 +1206,12 @@
       const verb = state.suddenDeath.currentVerb;
       let askPast = true;
       let askParticiple = true;
-      if (state.difficulty === 'basic') {
+      const hasParticiple = verb.participle && verb.participle.trim() !== '—' && verb.participle.trim() !== '-';
+
+      if (!hasParticiple) {
+        askPast = true;
+        askParticiple = false;
+      } else if (state.difficulty === 'basic') {
         askPast = Math.random() < 0.5;
         askParticiple = !askPast;
       }
