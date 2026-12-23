@@ -221,6 +221,47 @@ body {
   text-align: center;
   user-select: none;
   touch-action: none;
+  position: relative;
+}
+
+/* Inverted stamps aligned with the bottom buttons: TRAP (left) / CORRECT (right) */
+.stamp-trap,
+.stamp-incorrect,
+#stamp-trap,
+#stamp-left {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+  right: auto;
+  transform: rotate(-12deg);
+  border: 3px solid var(--danger);
+  color: var(--danger);
+  padding: 0.2rem 0.65rem;
+  border-radius: 0.5rem;
+  font-weight: 800;
+  font-size: var(--text-base);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.stamp-correct,
+#stamp-correct,
+#stamp-right {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  left: auto;
+  transform: rotate(12deg);
+  border: 3px solid var(--success);
+  color: var(--success);
+  padding: 0.2rem 0.65rem;
+  border-radius: 0.5rem;
+  font-weight: 800;
+  font-size: var(--text-base);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
 }
 
 .tinder-controls,
