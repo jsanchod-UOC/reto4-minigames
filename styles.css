@@ -172,16 +172,14 @@ margin: auto;
 }
 
 .mole-hole {
-position: relative;
-overflow: hidden;
 width: 100%;
 height: 100%;
 min-width: 0;
 min-height: 0;
 aspect-ratio: 1 / 1;
 border-radius: clamp(0.75rem, 2.5vmin, 1.5rem);
-background: radial-gradient(circle at 50% 80%, #1E293B 0%, #334155 60%, #475569 100%);
-box-shadow: inset 0 10px 18px rgba(15, 23, 42, 0.45);
+overflow: hidden;
+position: relative;
 }
 
 .mole-tile,
@@ -191,41 +189,27 @@ height: 100%;
 font-size: clamp(0.8rem, 2.5vmin, 1.35rem);
 padding: clamp(0.2rem, 0.8vmin, 0.5rem);
 word-break: break-word;
-animation: molePop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
-}
-
-.mole-btn:active {
-transform: scale(0.92);
 }
 
 /* ============================================================================
 VERB TINDER — AUTO-SCALING CARD STAGE & CONTROLS
 ============================================================================ */
 .tinder-stage,
-#card-stage,
-#tinder-stage {
+#card-stage {
 flex: 1 1 auto;
 min-height: 0;
 width: 100%;
-max-width: 380px;
-height: min(52dvh, 380px);
-margin: 0 auto;
 display: flex;
 align-items: center;
 justify-content: center;
 position: relative;
-overflow: visible;
-touch-action: none;
-user-select: none;
+overflow: hidden;
 }
 
 .tinder-card,
-#swipe-card,
-#active-tinder-card {
-position: relative;
+#swipe-card {
 width: min(88vw, 38dvh, 360px);
-height: min(50dvh, 360px);
+height: min(52dvh, 420px);
 max-height: 100%;
 border-radius: clamp(1rem, 2.5dvh, 1.75rem);
 padding: var(--space-md);
@@ -236,28 +220,21 @@ justify-content: center;
 text-align: center;
 user-select: none;
 touch-action: none;
-cursor: grab;
-will-change: transform, opacity;
-transition: box-shadow 0.2s ease, border-color 0.2s ease;
-}
-
-.tinder-card:active {
-cursor: grabbing;
+position: relative;
+transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
 }
 
 .tinder-card.is-returning {
-transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease;
+transition: transform 0.25s ease, border-color 0.2s ease;
 }
 
 .tinder-card.fly-right {
-transition: transform 0.35s ease-in, opacity 0.35s ease-in;
-transform: translateX(140%) rotate(22deg) !important;
+transform: translateX(130%) rotate(18deg) !important;
 opacity: 0;
 }
 
 .tinder-card.fly-left {
-transition: transform 0.35s ease-in, opacity 0.35s ease-in;
-transform: translateX(-140%) rotate(-22deg) !important;
+transform: translateX(-130%) rotate(-18deg) !important;
 opacity: 0;
 }
 
@@ -271,20 +248,20 @@ pointer-events: none;
 #stamp-left,
 .stamp-trap,
 .stamp-incorrect {
-position: absolute;
-top: 1.25rem;
-left: 1.25rem;
-right: auto;
-transform: rotate(-12deg);
+position: absolute !important;
+top: 1.25rem !important;
+left: 1.25rem !important;
+right: auto !important;
+transform: rotate(-12deg) !important;
 }
 
 #stamp-right,
 .stamp-correct {
-position: absolute;
-top: 1.25rem;
-right: 1.25rem;
-left: auto;
-transform: rotate(12deg);
+position: absolute !important;
+top: 1.25rem !important;
+right: 1.25rem !important;
+left: auto !important;
+transform: rotate(12deg) !important;
 }
 
 .tinder-controls,
@@ -307,16 +284,14 @@ font-size: clamp(1.2rem, 3dvh, 1.8rem);
 /* ============================================================================
 BUTTONS, ANIMATIONS & ACCESSIBILITY
 ============================================================================ */
-button,
-a {
+button {
 touch-action: manipulation;
 cursor: pointer;
 }
 
 button:focus-visible,
 input:focus-visible,
-select:focus-visible,
-a:focus-visible {
+select:focus-visible {
 outline: 3px solid var(--player-x);
 outline-offset: 2px;
 }
@@ -331,17 +306,10 @@ outline-offset: 2px;
 50% { transform: scale(1.04); }
 }
 
-@keyframes shakeWrong {
+@keyframes shake {
 0%, 100% { transform: translateX(0); }
-20% { transform: translateX(-6px); }
-40% { transform: translateX(6px); }
-60% { transform: translateX(-4px); }
-80% { transform: translateX(4px); }
-}
-
-@keyframes molePop {
-0% { transform: translateY(100%) scale(0.85); opacity: 0; }
-100% { transform: translateY(0) scale(1); opacity: 1; }
+25% { transform: translateX(-6px); }
+75% { transform: translateX(6px); }
 }
 
 .animate-pop {
@@ -349,7 +317,7 @@ animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-shake {
-animation: shakeWrong 0.35s ease-in-out;
+animation: shake 0.28s ease-in-out;
 }
 
 .winning-cell {
