@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Irregular Verbs Arena — Practise & Play</title>
+    <!-- Tailwind CSS CDN for rapid responsive layout utilities -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- =================================================================
+         SECTION 1: styles.css
+         (Move everything inside this <style> tag to styles.css if splitting)
+         ================================================================= -->
+    <style>
+        :root {
+            --colour-bg: #f8fafc;
+            --colour-surface: #ffffff;
+            --colour-primary: #4f46e5;
+            --colour-primary-hover: #4338ca;
+            --colour-success: #10b981;
+            --colour-danger: #ef4444;
+            --colour-warning: #f59e0b;
+            --colour-text: #0f172a;
+            --colour-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 50%, #ecfdf5 100%);
+            color: var(--colour-text);
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* Smooth view transitions */
+        .view-section {
+            display: none;
+            animation: fadeSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .view-section.is-active {
+            display: block;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Game Menu Cards */
+        .game-card {
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .game-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 25px -5px rgba(79, 70, 229, 0.12), 0 8px 10px -6px rgba(79, 70, 229, 0.08);
+        }
+
+        /* Modal Dialogue Animation */
+        .modal-backdrop {
+            background-color: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(4px);
+            animation: fadeIn 0.2s ease forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* --- Whack-a-Mole Styles --- */
+        .mole-hole {
+            position: relative;
+            background: radial-gradient(ellipse at center, #334155 0%, #1e293b 70%, #0f172a 100%);
+            border-radius: 9999px;
+            box-shadow: inset 0 10px 18px rgba(0, 0, 0, 0.65), 0 4px 0 rgba(255, 255, 255, 0.6);
+            overflow: hidden;
+            aspect-ratio: 4 / 3;
+            cursor: pointer;
+            user-select: none;
+        }
+        .mole-character {
+            position: absolute;
+            left: 8%;
+            right: 8%;
+            bottom: -105%;
+            height: 88%;
+            border-radius: 1.25rem 1.25rem 0.5rem 0.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: #ffffff;
+            background: linear-gradient(180deg, #6366f1 0%, #4338ca 100%);
+            border: 3px solid #a5b4fc;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.25);
+            transition: bottom 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s ease, transform 0.1s ease;
+            text-align: center;
+            padding: 0.25rem;
+        }
+        .mole-hole.is-up .mole-character {
+            bottom: 4%;
+        }
+        .mole-character.is-correct-hit {
+            background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+            border-color: #a7f3d0;
+            transform: scale(0.92);
+        }
+        .mole-character.is-wrong-hit {
+            background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+            border-color: #fecaca;
+            animation: shake 0.3s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        /* --- Verb Tinder Styles --- */
+        .tinder-stage {
+            position: relative;
+            width: 100%;
+            max-width: 360px;
+            height: 360px;
+            margin: 0 auto;
+            touch-action: none;
+        }
+        .tinder-card {
+            position: absolute;
+            inset: 0;
+            background: #ffffff;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.15);
+            border: 2px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.75rem;
+            cursor: grab;
+            user-select: none;
+            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease, border-color 0.2s ease, background-color 0.2s ease;
+            will-change: transform;
+        }
+        .tinder-card.is-dragging {
+            cursor: grabbing;
+            transition: none;
+        }
+        .tinder-stamp {
+            position: absolute;
+            top: 1.25rem;
+            padding: 0.35rem 0.9rem;
+            border-radius: 0.5rem;
+            font-weight: 800;
+            font-size: 1.1rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            border: 3px solid;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.12s ease;
+        }
+        .tinder-stamp-right {
+            left: 1.25rem;
+            color: #10b981;
+            border-color: #10b981;
+            transform: rotate(-12deg);
+        }
+        .tinder-stamp-left {
+            right: 1.25rem;
+            color: #ef4444;
+            border-color: #ef4444;
+            transform: rotate(12deg);
+        }
+
+        /* --- Noughts and Crosses Styles --- */
+        .nac-cell {
+            aspect-ratio: 1 / 1;
+            transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .nac-cell:hover:not(:disabled) {
+            transform: scale(1.03);
+            background-color: #eef2ff;
+        }
+        .nac-cell.is-winner {
+            background-color: #d1fae5;
+            border-color: #10b981;
+            animation: pulseWin 0.9s infinite alternate;
+        }
+        @keyframes pulseWin {
+            from { transform: scale(1); }
+            to { transform: scale(1.04); }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Global Toast Notification (replaces alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+        <button onclick="App.showView('menu')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+            <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-xl shadow-md group-hover:bg-indigo-700 transition">
+                V
+            </div>
+            <div>
+                <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-tight">Irregular Verbs Arena</h1>
+                <p class="text-xs font-medium text-slate-500">British English Practice Suite</p>
+            </div>
+        </button>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <span id="verb-count-badge" class="hidden sm:inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                0 verbs loaded
+            </span>
+            <button onclick="VerbManager.openModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white text-slate-800 font-semibold text-sm border border-slate-200 shadow-sm hover:bg-slate-50 hover:border-indigo-300 transition">
+                <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                </svg>
+                Manage Verbs
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="w-full max-w-6xl mx-auto px-4 sm:px-6 pb-12">
+
+        <!-- =====================================================
+             VIEW 1: MAIN MENU (GAME SELECTOR)
+             ===================================================== -->
+        <section id="view-menu" class="view-section is-active pt-4 sm:pt-8">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 mb-3">
+                    Learn through play
+                </span>
+                <h2 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight mb-4">
+                    Master irregular verbs the fun way
+                </h2>
+                <p class="text-base sm:text-lg text-slate-600">
+                    Choose a minigame below to practise infinitives, Past Simple, and Past Participle forms. Customise your verb list anytime via <strong>Manage Verbs</strong>.
+                </p>
+            </div>
+
+            <!-- 3 Game Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1: Noughts and Crosses -->
+                <div onclick="App.showView('noughtsandcrosses')" class="game-card bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm cursor-pointer flex flex-col">
+                    <div class="w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-3xl mb-5">
+                        ⭕
+                    </div>
+                    <h3 class="text-xl font-extrabold text-slate-900 mb-2">Noughts and Crosses</h3>
+                    <p class="text-slate-600 text-sm flex-grow mb-6">
+                        Claim squares on the 3×3 grid by typing the correct Past Simple or Past Participle form. Play against a friend!
+                    </p>
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">2 Players</span>
+                        <span class="inline-flex items-center gap-1 text-sm font-bold text-slate-900">
+                            Play now
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Card 2: Whack-a-Mole -->
+                <div onclick="App.showView('whackamole')" class="game-card bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm cursor-pointer flex flex-col">
+                    <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl mb-5">
+                        🔨
+                    </div>
+                    <h3 class="text-xl font-extrabold text-slate-900 mb-2">Whack-a-Mole</h3>
+                    <p class="text-slate-600 text-sm flex-grow mb-6">
+                        A fast-paced 60-second challenge! Read the target verb and tense, then tap the correct mole before it hides.
+                    </p>
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Speed &amp; Reflex</span>
+                        <span class="inline-flex items-center gap-1 text-sm font-bold text-slate-900">
+                            Play now
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Card 3: Verb Tinder -->
+                <div onclick="App.showView('tinder')" class="game-card bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm cursor-pointer flex flex-col">
+                    <div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-3xl mb-5">
+                        🔥
+                    </div>
+                    <h3 class="text-xl font-extrabold text-slate-900 mb-2">Verb Tinder</h3>
+                    <p class="text-slate-600 text-sm flex-grow mb-6">
+                        Swipe right if the verb pair is correct, or swipe left to reject traps like <em>BUY → BUYED</em>. Build your streak!
+                    </p>
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-600">Swipe &amp; Match</span>
+                        <span class="inline-flex items-center gap-1 text-sm font-bold text-slate-900">
+                            Play now
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             VIEW 2: NOUGHTS AND CROSSES
+             ===================================================== -->
+        <section id="view-noughtsandcrosses" class="view-section pt-2">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <button onclick="App.showView('menu')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white text-slate-700 font-semibold text-sm border border-slate-200 shadow-sm hover:bg-slate-50 transition">
+                    ← Back to Menu
+                </button>
+                <div id="nac-turn-badge" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-sm shadow-sm">
+                    Turn: Player X
+                </div>
+                <button onclick="NoughtsAndCrosses.resetGame()" class="px-4 py-2 rounded-xl bg-white text-slate-700 font-semibold text-sm border border-slate-200 hover:bg-slate-50 transition">
+                    New Board
+                </button>
+            </div>
+
+            <div class="max-w-lg mx-auto bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-slate-200">
+                <div class="text-center mb-5">
+                    <h2 class="text-2xl font-extrabold text-slate-900">Noughts and Crosses</h2>
+                    <p id="nac-status" class="text-sm text-slate-500 mt-1">Select a square and answer correctly to claim it.</p>
+                </div>
+
+                <!-- 3x3 Board -->
+                <div id="nac-board" class="grid grid-cols-3 gap-3 mb-6">
+                    <!-- Cells injected by JS -->
+                </div>
+
+                <!-- Question Panel (shown when a square is selected) -->
+                <div id="nac-question-panel" class="hidden bg-indigo-50 rounded-2xl p-4 sm:p-5 border border-indigo-100">
+                    <p class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">Answer to claim square</p>
+                    <p id="nac-question-text" class="text-lg font-extrabold text-slate-900 mb-3"></p>
+                    <form onsubmit="NoughtsAndCrosses.submitAnswer(event)" class="flex flex-col sm:flex-row gap-2">
+                        <input id="nac-answer-input" type="text" autocomplete="off" placeholder="Type the verb form..." class="flex-grow px-4 py-2.5 rounded-xl border border-indigo-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 font-medium bg-white">
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition">
+                            Submit
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             VIEW 3: WHACK-A-MOLE
+             ===================================================== -->
+        <section id="view-whackamole" class="view-section pt-2">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <button onclick="App.showView('menu')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white text-slate-700 font-semibold text-sm border border-slate-200 shadow-sm hover:bg-slate-50 transition">
+                    ← Back to Menu
+                </button>
+                <div class="flex items-center gap-3">
+                    <div class="px-4 py-2 rounded-xl bg-white border border-slate-200 shadow-sm text-sm font-bold text-slate-700">
+                        Score: <span id="wam-score" class="text-indigo-600">0</span>
+                    </div>
+                    <div class="px-4 py-2 rounded-xl bg-white border border-slate-200 shadow-sm text-sm font-bold text-slate-700">
+                        Time: <span id="wam-timer" class="text-amber-600">60</span>s
+                    </div>
+                    <div class="px-4 py-2 rounded-xl bg-white border border-slate-200 shadow-sm text-sm font-bold text-rose-500" id="wam-lives">
+                        ❤️❤️❤️
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-2xl mx-auto bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-slate-200">
+                <!-- Target Banner -->
+                <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 text-center mb-6 shadow-inner">
+                    <p class="text-xs font-bold uppercase tracking-widest text-indigo-300 mb-1">Target Verb</p>
+                    <div id="wam-target-display" class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                        Ready to start?
+                    </div>
+                    <p id="wam-target-tense" class="text-sm font-semibold text-emerald-300 mt-1">
+                        Press "Start Game" below
+                    </p>
+                </div>
+
+                <!-- 3x3 Hole Grid -->
+                <div id="wam-grid" class="grid grid-cols-3 gap-3 sm:gap-5 mb-6">
+                    <!-- 9 holes injected by JS -->
+                </div>
+
+                <!-- Controls / Start Overlay -->
+                <div class="flex justify-center gap-3">
+                    <button id="wam-start-btn" onclick="WhackAMole.startGame()" class="px-8 py-3 rounded-2xl bg-indigo-600 text-white font-extrabold text-base shadow-md hover:bg-indigo-700 transition">
+                        Start Game
+                    </button>
+                </div>
+
+                <!-- Game Over Banner -->
+                <div id="wam-gameover" class="hidden mt-6 bg-slate-50 rounded-2xl p-6 text-center border border-slate-200">
+                    <h3 class="text-2xl font-extrabold text-slate-900 mb-1">Game Over!</h3>
+                    <p class="text-slate-600 mb-4">Your final score: <strong id="wam-final-score" class="text-indigo-600 text-xl">0</strong> points</p>
+                    <button onclick="WhackAMole.startGame()" class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition">
+                        Retry
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             VIEW 4: VERB TINDER (SWIPE)
+             ===================================================== -->
+        <section id="view-tinder" class="view-section pt-2">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <button onclick="App.showView('menu')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white text-slate-700 font-semibold text-sm border border-slate-200 shadow-sm hover:bg-slate-50 transition">
+                    ← Back to Menu
+                </button>
+                <div class="flex items-center gap-3">
+                    <div class="px-4 py-2 rounded-xl bg-white border border-slate-200 shadow-sm text-sm font-bold text-slate-700">
+                        Card: <span id="tinder-progress" class="text-slate-900">1/10</span>
+                    </div>
+                    <div class="px-4 py-2 rounded-xl bg-amber-50 border border-amber-200 shadow-sm text-sm font-bold text-amber-700">
+                        🔥 Streak: <span id="tinder-streak">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-md mx-auto text-center">
+                <!-- Card Stack Area -->
+                <div id="tinder-stage" class="tinder-stage mb-6">
+                    <!-- Active card injected by JS -->
+                </div>
+
+                <!-- Action Buttons -->
+                <div id="tinder-controls" class="flex items-center justify-center gap-6">
+                    <button onclick="VerbTinder.handleDecision(false)" aria-label="Incorrect (Swipe Left)" class="w-16 h-16 rounded-full bg-white text-rose-500 border-2 border-rose-200 shadow-md flex items-center justify-center text-3xl hover:bg-rose-50 hover:scale-105 transition">
+                        ✕
+                    </button>
+                    <button onclick="VerbTinder.handleDecision(true)" aria-label="Correct (Swipe Right)" class="w-16 h-16 rounded-full bg-white text-emerald-500 border-2 border-emerald-200 shadow-md flex items-center justify-center text-3xl hover:bg-emerald-50 hover:scale-105 transition">
+                        ✓
+                    </button>
+                </div>
+                <p class="text-xs text-slate-500 mt-4 font-medium">
+                    Drag the card or use <strong>← Left</strong> (Incorrect) / <strong>Right →</strong> (Correct) arrow keys.
+                </p>
+
+                <!-- Results Screen -->
+                <div id="tinder-results" class="hidden bg-white rounded-3xl p-8 shadow-sm border border-slate-200 mt-4">
+                    <div class="text-5xl mb-3">🏆</div>
+                    <h3 class="text-2xl font-extrabold text-slate-900 mb-2">Round Complete!</h3>
+                    <p class="text-slate-600 mb-4">
+                        You scored <strong id="tinder-final-score" class="text-emerald-600 text-xl">0</strong> out of <span id="tinder-total-cards">10</span>.
+                    </p>
+                    <p class="text-sm text-amber-600 font-bold mb-6">Best streak: <span id="tinder-best-streak">0</span></p>
+                    <button onclick="VerbTinder.startRound()" class="px-6 py-3 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition">
+                        Play Another Round
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =====================================================
+         CENTRALISED VERB UPLOAD / MANAGEMENT MODAL
+         ===================================================== -->
+    <div id="verb-modal" class="hidden fixed inset-0 z-40 modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-extrabold text-slate-900">Manage Irregular Verbs</h2>
+                <button onclick="VerbManager.closeModal()" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center justify-center font-bold">
+                    ✕
+                </button>
+            </div>
+            <p class="text-sm text-slate-600 mb-4">
+                Paste your custom verbs below as <strong>comma-separated lines</strong> (<code class="bg-slate-100 px-1.5 py-0.5 rounded text-indigo-600">infinitive, past, participle</code>) or as a <strong>JSON array</strong>. Changes are saved automatically in your browser and shared across all three minigames.
+            </p>
+
+            <textarea id="verb-modal-textarea" rows="8" class="w-full rounded-2xl border border-slate-300 p-4 text-sm font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 mb-4" placeholder="go, went, gone&#10;buy, bought, bought&#10;write, wrote, written"></textarea>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <button onclick="VerbManager.resetDefaults()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-slate-200 transition">
+                    Restore Defaults
+                </button>
+                <div class="flex items-center gap-2">
+                    <button onclick="VerbManager.closeModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">
+                        Cancel
+                    </button>
+                    <button onclick="VerbManager.saveFromModal()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 transition">
+                        Save Verbs
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =================================================================
+           SECTION 2: verbs.js
+           Exact 81-verb list from your verbs.js (NY4 Irregular verbs-1.pdf)
+           ================================================================= */
+        const GAME_CONFIG = {
+            defaultStart: 1,
+            defaultEnd: 81
+        };
+
+        const IRREGULAR_VERBS = [
+            /* 01 */ { infinitive: "be", past: "was/were", participle: "been" },
+            /* 02 */ { infinitive: "become", past: "became", participle: "become" },
+            /* 03 */ { infinitive: "begin", past: "began", participle: "begun" },
+            /* 04 */ { infinitive: "bite", past: "bit", participle: "bitten" },
+            /* 05 */ { infinitive: "break", past: "broke", participle: "broken" },
+            /* 06 */ { infinitive: "bring", past: "brought", participle: "brought" },
+            /* 07 */ { infinitive: "build", past: "built", participle: "built" },
+            /* 08 */ { infinitive: "buy", past: "bought", participle: "bought" },
+            /* 09 */ { infinitive: "can", past: "could", participle: "—" },
+            /* 10 */ { infinitive: "catch", past: "caught", participle: "caught" },
+            /* 11 */ { infinitive: "choose", past: "chose", participle: "chosen" },
+            /* 12 */ { infinitive: "come", past: "came", participle: "come" },
+            /* 13 */ { infinitive: "cost", past: "cost", participle: "cost" },
+            /* 14 */ { infinitive: "cut", past: "cut", participle: "cut" },
+            /* 15 */ { infinitive: "do", past: "did", participle: "done" },
+            /* 16 */ { infinitive: "draw", past: "drew", participle: "drawn" },
+            /* 17 */ { infinitive: "dream", past: "dreamt/dreamed", participle: "dreamt/dreamed" },
+            /* 18 */ { infinitive: "drink", past: "drank", participle: "drunk" },
+            /* 19 */ { infinitive: "drive", past: "drove", participle: "driven" },
+            /* 20 */ { infinitive: "eat", past: "ate", participle: "eaten" },
+            /* 21 */ { infinitive: "fall", past: "fell", participle: "fallen" },
+            /* 22 */ { infinitive: "feel", past: "felt", participle: "felt" },
+            /* 23 */ { infinitive: "fight", past: "fought", participle: "fought" },
+            /* 24 */ { infinitive: "find", past: "found", participle: "found" },
+            /* 25 */ { infinitive: "fly", past: "flew", participle: "flown" },
+            /* 26 */ { infinitive: "forget", past: "forgot", participle: "forgotten" },
+            /* 27 */ { infinitive: "get", past: "got", participle: "got" },
+            /* 28 */ { infinitive: "give", past: "gave", participle: "given" },
+            /* 29 */ { infinitive: "go", past: "went", participle: "gone" },
+            /* 30 */ { infinitive: "grow", past: "grew", participle: "grown" },
+            /* 31 */ { infinitive: "have", past: "had", participle: "had" },
+            /* 32 */ { infinitive: "hear", past: "heard", participle: "heard" },
+            /* 33 */ { infinitive: "hide", past: "hid", participle: "hidden" },
+            /* 34 */ { infinitive: "hit", past: "hit", participle: "hit" },
+            /* 35 */ { infinitive: "hold", past: "held", participle: "held" },
+            /* 36 */ { infinitive: "hurt", past: "hurt", participle: "hurt" },
+            /* 37 */ { infinitive: "keep", past: "kept", participle: "kept" },
+            /* 38 */ { infinitive: "know", past: "knew", participle: "known" },
+            /* 39 */ { infinitive: "lay", past: "laid", participle: "laid" },
+            /* 40 */ { infinitive: "learn", past: "learnt/learned", participle: "learnt/learned" },
+            /* 41 */ { infinitive: "leave", past: "left", participle: "left" },
+            /* 42 */ { infinitive: "let", past: "let", participle: "let" },
+            /* 43 */ { infinitive: "lose", past: "lost", participle: "lost" },
+            /* 44 */ { infinitive: "make", past: "made", participle: "made" },
+            /* 45 */ { infinitive: "mean", past: "meant", participle: "meant" },
+            /* 46 */ { infinitive: "meet", past: "met", participle: "met" },
+            /* 47 */ { infinitive: "pay", past: "paid", participle: "paid" },
+            /* 48 */ { infinitive: "put", past: "put", participle: "put" },
+            /* 49 */ { infinitive: "read", past: "read", participle: "read" },
+            /* 50 */ { infinitive: "ride", past: "rode", participle: "ridden" },
+            /* 51 */ { infinitive: "ring", past: "rang", participle: "rung" },
+            /* 52 */ { infinitive: "run", past: "ran", participle: "run" },
+            /* 53 */ { infinitive: "say", past: "said", participle: "said" },
+            /* 54 */ { infinitive: "see", past: "saw", participle: "seen" },
+            /* 55 */ { infinitive: "sell", past: "sold", participle: "sold" },
+            /* 56 */ { infinitive: "send", past: "sent", participle: "sent" },
+            /* 57 */ { infinitive: "set", past: "set", participle: "set" },
+            /* 58 */ { infinitive: "shoot", past: "shot", participle: "shot" },
+            /* 59 */ { infinitive: "show", past: "showed", participle: "shown" },
+            /* 60 */ { infinitive: "shut", past: "shut", participle: "shut" },
+            /* 61 */ { infinitive: "sing", past: "sang", participle: "sung" },
+            /* 62 */ { infinitive: "sink", past: "sank", participle: "sunk" },
+            /* 63 */ { infinitive: "sit", past: "sat", participle: "sat" },
+            /* 64 */ { infinitive: "sleep", past: "slept", participle: "slept" },
+            /* 65 */ { infinitive: "smell", past: "smelt/smelled", participle: "smelt/smelled" },
+            /* 66 */ { infinitive: "speak", past: "spoke", participle: "spoken" },
+            /* 67 */ { infinitive: "spend", past: "spent", participle: "spent" },
+            /* 68 */ { infinitive: "stand", past: "stood", participle: "stood" },
+            /* 69 */ { infinitive: "steal", past: "stole", participle: "stolen" },
+            /* 70 */ { infinitive: "sweep", past: "swept", participle: "swept" },
+            /* 71 */ { infinitive: "swim", past: "swam", participle: "swum" },
+            /* 72 */ { infinitive: "take", past: "took", participle: "taken" },
+            /* 73 */ { infinitive: "teach", past: "taught", participle: "taught" },
+            /* 74 */ { infinitive: "tell", past: "told", participle: "told" },
+            /* 75 */ { infinitive: "think", past: "thought", participle: "thought" },
+            /* 76 */ { infinitive: "throw", past: "threw", participle: "thrown" },
+            /* 77 */ { infinitive: "understand", past: "understood", participle: "understood" },
+            /* 78 */ { infinitive: "wake", past: "woke", participle: "woken" },
+            /* 79 */ { infinitive: "wear", past: "wore", participle: "worn" },
+            /* 80 */ { infinitive: "win", past: "won", participle: "won" },
+            /* 81 */ { infinitive: "write", past: "wrote", participle: "written" }
+        ];
+
+        const DEFAULT_VERBS = IRREGULAR_VERBS;
+
+        /* =================================================================
+           GLOBAL VERB MANAGER & TOAST UTILITY
+           Centralises localStorage persistence and exposes window.verbsData
+           ================================================================= */
+        const STORAGE_KEY = 'irregularVerbsArena_data';
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colours = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-900 text-white'
+            };
+            toast.className = `px-4 py-3 rounded-xl shadow-lg text-sm font-semibold pointer-events-auto transition-all duration-300 ${colours[type] || colours.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        const VerbManager = {
+            init() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            window.verbsData = parsed;
+                        } else {
+                            window.verbsData = [...DEFAULT_VERBS];
+                        }
+                    } else {
+                        window.verbsData = [...DEFAULT_VERBS];
+                    }
+                } catch (err) {
+                    console.error('Failed to load verbs from localStorage:', err);
+                    window.verbsData = [...DEFAULT_VERBS];
+                }
+                this.updateBadge();
+            },
+
+            updateBadge() {
+                const badge = document.getElementById('verb-count-badge');
+                if (badge) {
+                    badge.textContent = `${window.verbsData.length} verbs loaded`;
+                }
+            },
+
+            openModal() {
+                const modal = document.getElementById('verb-modal');
+                const textarea = document.getElementById('verb-modal-textarea');
+                textarea.value = window.verbsData
+                    .map(v => `${v.infinitive}, ${v.past}, ${v.participle}`)
+                    .join('\n');
+                modal.classList.remove('hidden');
+            },
+
+            closeModal() {
+                document.getElementById('verb-modal').classList.add('hidden');
+            },
+
+            saveFromModal() {
+                const raw = document.getElementById('verb-modal-textarea').value.trim();
+                if (!raw) {
+                    showToast('Please enter at least one verb.', 'error');
+                    return;
+                }
+
+                let newVerbs = [];
+                try {
+                    // Support JSON array format
+                    if (raw.startsWith('[')) {
+                        const parsed = JSON.parse(raw);
+                        if (!Array.isArray(parsed)) throw new Error('Invalid JSON array');
+                        newVerbs = parsed
+                            .filter(v => v.infinitive && v.past && v.participle)
+                            .map(v => ({
+                                infinitive: String(v.infinitive).trim().toLowerCase(),
+                                past: String(v.past).trim().toLowerCase(),
+                                participle: String(v.participle).trim().toLowerCase()
+                            }));
+                    } else {
+                        // Support comma-separated lines
+                        const lines = raw.split(/\r?\n/);
+                        for (const line of lines) {
+                            const parts = line.split(',').map(s => s.trim().toLowerCase());
+                            if (parts.length >= 3 && parts[0] && parts[1] && parts[2]) {
+                                newVerbs.push({
+                                    infinitive: parts[0],
+                                    past: parts[1],
+                                    participle: parts[2]
+                                });
+                            }
+                        }
+                    }
+
+                    if (newVerbs.length === 0) {
+                        showToast('No valid verbs found. Use: infinitive, past, participle', 'error');
+                        return;
+                    }
+
+                    window.verbsData = newVerbs;
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(newVerbs));
+                    this.updateBadge();
+                    this.closeModal();
+                    showToast(`Saved ${newVerbs.length} verbs successfully!`, 'success');
+                } catch (err) {
+                    showToast('Could not parse verbs. Check your formatting.', 'error');
+                }
+            },
+
+            resetDefaults() {
+                window.verbsData = [...DEFAULT_VERBS];
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(window.verbsData));
+                this.updateBadge();
+                document.getElementById('verb-modal-textarea').value = window.verbsData
+                    .map(v => `${v.infinitive}, ${v.past}, ${v.participle}`)
+                    .join('\n');
+                showToast('Default British English verb list restored.', 'info');
+            },
+
+            getRandomVerb() {
+                const list = window.verbsData && window.verbsData.length ? window.verbsData : DEFAULT_VERBS;
+                return list[Math.floor(Math.random() * list.length)];
+            }
+        };
+
+        /* =================================================================
+           APP NAVIGATION CONTROLLER
+           ================================================================= */
+        const App = {
+            currentView: 'menu',
+
+            showView(viewName) {
+                // Stop active timers when leaving games
+                if (this.currentView === 'whackamole' && viewName !== 'whackamole') {
+                    WhackAMole.stopGame();
+                }
+
+                document.querySelectorAll('.view-section').forEach(el => {
+                    el.classList.remove('is-active');
+                });
+                const target = document.getElementById(`view-${viewName}`);
+                if (target) {
+                    target.classList.add('is-active');
+                    this.currentView = viewName;
+                }
+
+                if (viewName === 'noughtsandcrosses') {
+                    NoughtsAndCrosses.init();
+                } else if (viewName === 'whackamole') {
+                    WhackAMole.initGrid();
+                } else if (viewName === 'tinder') {
+                    VerbTinder.startRound();
+                }
+            }
+        };
+
+        /* =================================================================
+           SECTION 3: noughtsandcrosses.js
+           (Replace with your own Noughts and Crosses code if desired;
+            read verbs from window.verbsData)
+           ================================================================= */
+        const NoughtsAndCrosses = {
+            board: Array(9).fill(null),
+            currentPlayer: 'X',
+            selectedIndex: null,
+            activeQuestion: null,
+            gameOver: false,
+            winningCombos: [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8],
+                [0, 3, 6], [1, 4, 7], [2, 5, 8],
+                [0, 4, 8], [2, 4, 6]
+            ],
+
+            init() {
+                this.renderBoard();
+                this.updateTurnBadge();
+            },
+
+            resetGame() {
+                this.board = Array(9).fill(null);
+                this.currentPlayer = 'X';
+                this.selectedIndex = null;
+                this.activeQuestion = null;
+                this.gameOver = false;
+                document.getElementById('nac-question-panel').classList.add('hidden');
+                document.getElementById('nac-status').textContent = 'Select a square and answer correctly to claim it.';
+                this.renderBoard();
+                this.updateTurnBadge();
+            },
+
+            updateTurnBadge() {
+                const badge = document.getElementById('nac-turn-badge');
+                if (this.gameOver) {
+                    badge.textContent = 'Game Finished';
+                    badge.className = 'px-4 py-2 rounded-xl bg-slate-800 text-white font-bold text-sm shadow-sm';
+                } else if (this.currentPlayer === 'X') {
+                    badge.textContent = 'Turn: Player X';
+                    badge.className = 'px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-sm shadow-sm';
+                } else {
+                    badge.textContent = 'Turn: Player O';
+                    badge.className = 'px-4 py-2 rounded-xl bg-rose-500 text-white font-bold text-sm shadow-sm';
+                }
+            },
+
+            renderBoard(winningLine = []) {
+                const boardEl = document.getElementById('nac-board');
+                boardEl.innerHTML = '';
+                this.board.forEach((cell, idx) => {
+                    const btn = document.createElement('button');
+                    const isWin = winningLine.includes(idx);
+                    btn.className = `nac-cell rounded-2xl border-2 text-3xl sm:text-4xl font-extrabold flex items-center justify-center shadow-sm ${
+                        isWin ? 'is-winner' : 'bg-slate-50 border-slate-200'
+                    } ${cell === 'X' ? 'text-indigo-600' : 'text-rose-500'}`;
+                    btn.textContent = cell || '';
+                    btn.disabled = Boolean(cell) || this.gameOver;
+                    btn.onclick = () => this.selectSquare(idx);
+                    boardEl.appendChild(btn);
+                });
+            },
+
+            selectSquare(index) {
+                if (this.board[index] || this.gameOver) return;
+                this.selectedIndex = index;
+
+                const verb = VerbManager.getRandomVerb();
+                const tense = Math.random() < 0.5 ? 'past' : 'participle';
+                const tenseLabel = tense === 'past' ? 'Past Simple' : 'Past Participle';
+
+                this.activeQuestion = { verb, tense, tenseLabel };
+
+                const panel = document.getElementById('nac-question-panel');
+                document.getElementById('nac-question-text').textContent =
+                    `What is the ${tenseLabel} of "${verb.infinitive.toUpperCase()}"?`;
+                const input = document.getElementById('nac-answer-input');
+                input.value = '';
+                panel.classList.remove('hidden');
+                input.focus();
+            },
+
+            submitAnswer(event) {
+                event.preventDefault();
+                if (!this.activeQuestion || this.selectedIndex === null) return;
+
+                const userAnswer = document.getElementById('nac-answer-input').value.trim().toLowerCase();
+                const expectedRaw = this.activeQuestion.verb[this.activeQuestion.tense].toLowerCase();
+                const validAnswers = expectedRaw.split('/').map(s => s.trim());
+
+                document.getElementById('nac-question-panel').classList.add('hidden');
+
+                if (validAnswers.includes(userAnswer)) {
+                    this.board[this.selectedIndex] = this.currentPlayer;
+                    showToast('Correct! Square claimed.', 'success');
+
+                    const winLine = this.checkWinner();
+                    if (winLine) {
+                        this.gameOver = true;
+                        document.getElementById('nac-status').textContent = `Player ${this.currentPlayer} wins!`;
+                        this.renderBoard(winLine);
+                        this.updateTurnBadge();
+                        return;
+                    }
+
+                    if (this.board.every(Boolean)) {
+                        this.gameOver = true;
+                        document.getElementById('nac-status').textContent = "It's a draw!";
+                        this.renderBoard();
+                        this.updateTurnBadge();
+                        return;
+                    }
+                } else {
+                    showToast(`Not quite! Expected "${expectedRaw}". Turn passes.`, 'error');
+                }
+
+                this.currentPlayer = this.currentPlayer === 'X' ? 'O' : 'X';
+                this.selectedIndex = null;
+                this.activeQuestion = null;
+                this.renderBoard();
+                this.updateTurnBadge();
+            },
+
+            checkWinner() {
+                for (const combo of this.winningCombos) {
+                    const [a, b, c] = combo;
+                    if (this.board[a] && this.board[a] === this.board[b] && this.board[a] === this.board[c]) {
+                        return combo;
+                    }
+                }
+                return null;
+            }
+        };
+
+        /* =================================================================
+           SECTION 4: whackamole.js
+           (Generated completely from scratch in British English)
+           ================================================================= */
+        const WhackAMole = {
+            score: 0,
+            timeLeft: 60,
+            lives: 3,
+            timerInterval: null,
+            moleTimeout: null,
+            isRunning: false,
+            currentTarget: null,
+
+            initGrid() {
+                const grid = document.getElementById('wam-grid');
+                if (grid.children.length > 0) return;
+                for (let i = 0; i < 9; i++) {
+                    const hole = document.createElement('div');
+                    hole.className = 'mole-hole';
+                    hole.dataset.index = i;
+                    hole.innerHTML = `<div class="mole-character" data-correct="false"></div>`;
+                    hole.addEventListener('click', () => this.whack(hole));
+                    grid.appendChild(hole);
+                }
+            },
+
+            startGame() {
+                this.stopGame();
+                this.initGrid();
+                this.score = 0;
+                this.timeLeft = 60;
+                this.lives = 3;
+                this.isRunning = true;
+
+                document.getElementById('wam-score').textContent = '0';
+                document.getElementById('wam-timer').textContent = '60';
+                document.getElementById('wam-lives').textContent = '❤️❤️❤️';
+                document.getElementById('wam-start-btn').classList.add('hidden');
+                document.getElementById('wam-gameover').classList.add('hidden');
+
+                this.pickNextTarget();
+                this.spawnWave();
+
+                this.timerInterval = setInterval(() => {
+                    this.timeLeft--;
+                    document.getElementById('wam-timer').textContent = String(this.timeLeft);
+                    if (this.timeLeft <= 0) {
+                        this.endGame();
+                    }
+                }, 1000);
+            },
+
+            stopGame() {
+                this.isRunning = false;
+                clearInterval(this.timerInterval);
+                clearTimeout(this.moleTimeout);
+                document.querySelectorAll('#wam-grid .mole-hole').forEach(h => {
+                    h.classList.remove('is-up');
+                });
+            },
+
+            endGame() {
+                this.stopGame();
+                document.getElementById('wam-final-score').textContent = String(this.score);
+                document.getElementById('wam-gameover').classList.remove('hidden');
+                document.getElementById('wam-start-btn').classList.remove('hidden');
+                document.getElementById('wam-target-display').textContent = 'Round Complete!';
+                document.getElementById('wam-target-tense').textContent = 'Press Retry to play again';
+            },
+
+            pickNextTarget() {
+                const verb = VerbManager.getRandomVerb();
+                const tense = Math.random() < 0.5 ? 'past' : 'participle';
+                const tenseLabel = tense === 'past' ? 'Past Simple' : 'Past Participle';
+                this.currentTarget = {
+                    verb,
+                    tense,
+                    tenseLabel,
+                    correctForm: verb[tense]
+                };
+
+                document.getElementById('wam-target-display').textContent = verb.infinitive.toUpperCase();
+                document.getElementById('wam-target-tense').textContent = `Tap the ${tenseLabel}`;
+            },
+
+            spawnWave() {
+                if (!this.isRunning) return;
+
+                const holes = Array.from(document.querySelectorAll('#wam-grid .mole-hole'));
+                holes.forEach(h => {
+                    h.classList.remove('is-up');
+                    const m = h.querySelector('.mole-character');
+                    m.classList.remove('is-correct-hit', 'is-wrong-hit');
+                });
+
+                // Pick 3 random holes: 1 correct, 2 distractors
+                const shuffledIndices = [...Array(9).keys()].sort(() => Math.random() - 0.5);
+                const activeIndices = shuffledIndices.slice(0, 3);
+
+                // Build distractor forms
+                const distractors = [];
+                while (distractors.length < 2) {
+                    const rand = VerbManager.getRandomVerb();
+                    const candidate = Math.random() < 0.5 ? rand.past : `${this.currentTarget.verb.infinitive}ed`;
+                    if (
+                        candidate !== this.currentTarget.correctForm &&
+                        !distractors.includes(candidate)
+                    ) {
+                        distractors.push(candidate);
+                    }
+                }
+
+                const options = [
+                    { text: this.currentTarget.correctForm, isCorrect: true },
+                    { text: distractors[0], isCorrect: false },
+                    { text: distractors[1], isCorrect: false }
+                ].sort(() => Math.random() - 0.5);
+
+                activeIndices.forEach((holeIdx, i) => {
+                    const hole = holes[holeIdx];
+                    const mole = hole.querySelector('.mole-character');
+                    mole.textContent = options[i].text;
+                    mole.dataset.correct = String(options[i].isCorrect);
+                    hole.classList.add('is-up');
+                });
+
+                // Speed scales slightly with score
+                const duration = Math.max(1700, 2900 - this.score * 12);
+                this.moleTimeout = setTimeout(() => {
+                    if (this.isRunning) this.spawnWave();
+                }, duration);
+            },
+
+            whack(hole) {
+                if (!this.isRunning || !hole.classList.contains('is-up')) return;
+                const mole = hole.querySelector('.mole-character');
+                const isCorrect = mole.dataset.correct === 'true';
+
+                if (isCorrect) {
+                    this.score += 10;
+                    document.getElementById('wam-score').textContent = String(this.score);
+                    mole.classList.add('is-correct-hit');
+                    clearTimeout(this.moleTimeout);
+                    showToast('+10 points!', 'success');
+
+                    setTimeout(() => {
+                        if (this.isRunning) {
+                            this.pickNextTarget();
+                            this.spawnWave();
+                        }
+                    }, 320);
+                } else {
+                    this.lives--;
+                    mole.classList.add('is-wrong-hit');
+                    document.getElementById('wam-lives').textContent = '❤️'.repeat(Math.max(0, this.lives));
+                    showToast(`Oops! Looking for "${this.currentTarget.correctForm}"`, 'error');
+
+                    if (this.lives <= 0) {
+                        setTimeout(() => this.endGame(), 300);
+                    } else {
+                        setTimeout(() => hole.classList.remove('is-up'), 280);
+                    }
+                }
+            }
+        };
+
+        /* =================================================================
+           SECTION 5: tinder.js
+           (Generated completely from scratch in British English)
+           ================================================================= */
+        const VerbTinder = {
+            deck: [],
+            currentIndex: 0,
+            score: 0,
+            streak: 0,
+            bestStreak: 0,
+            roundSize: 10,
+            isDragging: false,
+            startX: 0,
+            currentX: 0,
+            activeCardEl: null,
+
+            buildDeck() {
+                const deck = [];
+                for (let i = 0; i < this.roundSize; i++) {
+                    const verb = VerbManager.getRandomVerb();
+                    const tense = Math.random() < 0.5 ? 'past' : 'participle';
+                    const tenseLabel = tense === 'past' ? 'Past Simple' : 'Past Participle';
+                    const isCorrect = Math.random() < 0.5;
+
+                    let shownForm = verb[tense];
+                    if (!isCorrect) {
+                        // Generate a believable trap form (regularised -ed or swapped verb)
+                        shownForm = Math.random() < 0.65
+                            ? `${verb.infinitive}ed`
+                            : VerbManager.getRandomVerb()[tense];
+                        if (shownForm === verb[tense]) {
+                            shownForm = `${verb.infinitive}ed`;
+                        }
+                    }
+
+                    deck.push({
+                        infinitive: verb.infinitive,
+                        tenseLabel,
+                        shownForm,
+                        correctForm: verb[tense],
+                        isCorrect
+                    });
+                }
+                return deck;
+            },
+
+            startRound() {
+                this.deck = this.buildDeck();
+                this.currentIndex = 0;
+                this.score = 0;
+                this.streak = 0;
+                this.bestStreak = 0;
+
+                document.getElementById('tinder-stage').classList.remove('hidden');
+                document.getElementById('tinder-controls').classList.remove('hidden');
+                document.getElementById('tinder-results').classList.add('hidden');
+                this.updateHUD();
+                this.renderCard();
+            },
+
+            updateHUD() {
+                document.getElementById('tinder-progress').textContent =
+                    `${Math.min(this.currentIndex + 1, this.roundSize)}/${this.roundSize}`;
+                document.getElementById('tinder-streak').textContent = String(this.streak);
+            },
+
+            renderCard() {
+                const stage = document.getElementById('tinder-stage');
+                stage.innerHTML = '';
+
+                if (this.currentIndex >= this.deck.length) {
+                    this.showResults();
+                    return;
+                }
+
+                const cardData = this.deck[this.currentIndex];
+                const card = document.createElement('div');
+                card.className = 'tinder-card';
+                card.innerHTML = `
+                    <div class="tinder-stamp tinder-stamp-right">Correct</div>
+                    <div class="tinder-stamp tinder-stamp-left">Wrong</div>
+                    <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold uppercase tracking-wider mb-5">
+                        ${cardData.tenseLabel}
+                    </span>
+                    <div class="text-slate-400 text-sm font-bold uppercase tracking-widest mb-1">Infinitive</div>
+                    <div class="text-4xl font-extrabold text-slate-900 mb-4">${cardData.infinitive.toUpperCase()}</div>
+                    <div class="text-2xl text-indigo-400 font-bold mb-4">↓</div>
+                    <div class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-1">Proposed Form</div>
+                    <div class="text-3xl font-extrabold text-indigo-600">${cardData.shownForm.toUpperCase()}</div>
+                `;
+
+                stage.appendChild(card);
+                this.activeCardEl = card;
+                this.attachDragListeners(card);
+            },
+
+            attachDragListeners(card) {
+                const onStart = (clientX) => {
+                    this.isDragging = true;
+                    this.startX = clientX;
+                    this.currentX = 0;
+                    card.classList.add('is-dragging');
+                };
+
+                const onMove = (clientX) => {
+                    if (!this.isDragging) return;
+                    this.currentX = clientX - this.startX;
+                    const rotate = this.currentX * 0.06;
+                    card.style.transform = `translateX(${this.currentX}px) rotate(${rotate}deg)`;
+
+                    const rightStamp = card.querySelector('.tinder-stamp-right');
+                    const leftStamp = card.querySelector('.tinder-stamp-left');
+                    const intensity = Math.min(Math.abs(this.currentX) / 90, 1);
+
+                    if (this.currentX > 0) {
+                        rightStamp.style.opacity = String(intensity);
+                        leftStamp.style.opacity = '0';
+                        card.style.borderColor = intensity > 0.3 ? '#10b981' : '#e2e8f0';
+                    } else {
+                        leftStamp.style.opacity = String(intensity);
+                        rightStamp.style.opacity = '0';
+                        card.style.borderColor = intensity > 0.3 ? '#ef4444' : '#e2e8f0';
+                    }
+                };
+
+                const onEnd = () => {
+                    if (!this.isDragging) return;
+                    this.isDragging = false;
+                    card.classList.remove('is-dragging');
+
+                    if (this.currentX > 95) {
+                        this.handleDecision(true);
+                    } else if (this.currentX < -95) {
+                        this.handleDecision(false);
+                    } else {
+                        card.style.transform = 'translateX(0) rotate(0deg)';
+                        card.style.borderColor = '#e2e8f0';
+                        card.querySelector('.tinder-stamp-right').style.opacity = '0';
+                        card.querySelector('.tinder-stamp-left').style.opacity = '0';
+                    }
+                };
+
+                // Mouse events
+                card.addEventListener('mousedown', (e) => onStart(e.clientX));
+                window.addEventListener('mousemove', (e) => onMove(e.clientX));
+                window.addEventListener('mouseup', onEnd);
+
+                // Touch events
+                card.addEventListener('touchstart', (e) => onStart(e.touches[0].clientX), { passive: true });
+                card.addEventListener('touchmove', (e) => onMove(e.touches[0].clientX), { passive: true });
+                card.addEventListener('touchend', onEnd);
+            },
+
+            handleDecision(swipedRight) {
+                if (!this.activeCardEl || this.currentIndex >= this.deck.length) return;
+                const card = this.activeCardEl;
+                const data = this.deck[this.currentIndex];
+                const isAnswerCorrect = swipedRight === data.isCorrect;
+
+                this.activeCardEl = null;
+
+                // Visual fly-out animation
+                const dir = swipedRight ? 1 : -1;
+                card.style.transform = `translateX(${dir * 420}px) rotate(${dir * 22}deg)`;
+                card.style.opacity = '0';
+                card.style.backgroundColor = isAnswerCorrect ? '#ecfdf5' : '#fef2f2';
+
+                if (isAnswerCorrect) {
+                    this.score++;
+                    this.streak++;
+                    if (this.streak > this.bestStreak) this.bestStreak = this.streak;
+                    showToast('Spot on!', 'success');
+                } else {
+                    this.streak = 0;
+                    showToast(`Not quite! Correct form: ${data.correctForm}`, 'error');
+                }
+
+                this.currentIndex++;
+                this.updateHUD();
+
+                setTimeout(() => {
+                    this.renderCard();
+                }, 260);
+            },
+
+            showResults() {
+                document.getElementById('tinder-stage').classList.add('hidden');
+                document.getElementById('tinder-controls').classList.add('hidden');
+                document.getElementById('tinder-results').classList.remove('hidden');
+                document.getElementById('tinder-final-score').textContent = String(this.score);
+                document.getElementById('tinder-total-cards').textContent = String(this.roundSize);
+                document.getElementById('tinder-best-streak').textContent = String(this.bestStreak);
+            }
+        };
+
+        // Keyboard support for Verb Tinder (Left/Right arrows)
+        window.addEventListener('keydown', (e) => {
+            if (App.currentView !== 'tinder') return;
+            if (e.key === 'ArrowRight') VerbTinder.handleDecision(true);
+            if (e.key === 'ArrowLeft') VerbTinder.handleDecision(false);
+        });
+
+        // Initialise global verb manager on load
+        window.onload = () => {
+            VerbManager.init();
+        };
+    </script>
+</body>
+</html>
