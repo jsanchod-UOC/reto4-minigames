@@ -68,10 +68,8 @@
       touch-action: manipulation;
     }
   </style>
-  <!-- Load external verb configuration and vocabulary list (cache-busted) -->
-  <script>
-    document.write('<script src="verbs.js?v=' + Date.now() + '"><\/script>');
-  </script>
+  <!-- Load external verb configuration and vocabulary list directly (reliable with file://) -->
+  <script src="verbs.js"></script>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 md:p-8 selection:bg-blue-100 selection:text-blue-900">
 
@@ -166,7 +164,7 @@
             </div>
             <div>
               <label for="input-range-to" class="block text-xs font-semibold text-slate-500 mb-1">To verb #</label>
-              <input type="number" id="input-range-to" min="1" value="60" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 bg-white font-bold text-slate-800 focus:border-playerX">
+              <input type="number" id="input-range-to" min="1" value="81" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 bg-white font-bold text-slate-800 focus:border-playerX">
             </div>
           </div>
           <p id="range-error" class="hidden text-xs font-semibold text-danger mt-2"></p>
@@ -465,10 +463,13 @@
     });
 
     function loadDefaultVerbs() {
+      const badge = document.getElementById('verb-loaded-badge');
       if (typeof IRREGULAR_VERBS !== 'undefined' && Array.isArray(IRREGULAR_VERBS) && IRREGULAR_VERBS.length > 0) {
         state.allVerbs = IRREGULAR_VERBS;
+        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        updateLoadedBadge(`${state.allVerbs.length} verbs loaded from verbs.js`);
       } else {
-        // Fallback just in case verbs.js is missing
+        // Fallback just in case verbs.js is missing, with a clear warning badge
         state.allVerbs = [
           { infinitive: 'be', past: 'was/were', participle: 'been' },
           { infinitive: 'begin', past: 'began', participle: 'begun' },
@@ -480,6 +481,8 @@
           { infinitive: 'eat', past: 'ate', participle: 'eaten' },
           { infinitive: 'go', past: 'went', participle: 'gone' }
         ];
+        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-red-100 text-danger';
+        updateLoadedBadge(`verbs.js not found — using 9 fallback verbs`);
       }
 
       const total = state.allVerbs.length;
@@ -489,13 +492,12 @@
 
       state.rangeFrom = defFrom;
       state.rangeTo = defTo;
+      state.unusedPool = [];
 
       document.getElementById('input-range-from').value = defFrom;
       document.getElementById('input-range-from').max = total;
       document.getElementById('input-range-to').value = defTo;
       document.getElementById('input-range-to').max = total;
-
-      updateLoadedBadge(`${total} verbs loaded from verbs.js`);
     }
 
     function updateLoadedBadge(text) {
@@ -516,14 +518,18 @@
           const parsed = [];
 
           for (const line of lines) {
-            const parts = line.split(/[,\t;]/).map(p => p.trim());
-            if (parts.length >= 3) {
+            // Support CSV (comma), TSV (tab), semicolon, or multiple spaces
+            let parts = line.split(/[,\t;]/).map(p => p.trim().replace(/^["']|["']$/g, ''));
+            if (parts.length < 3) {
+              parts = line.split(/\s{2,}/).map(p => p.trim());
+            }
+            if (parts.length >= 2) {
               // Skip header row if present
               if (parts[0].toLowerCase() === 'infinitive') continue;
               parsed.push({
                 infinitive: parts[0],
                 past: parts[1],
-                participle: parts[2]
+                participle: parts[2] || '—'
               });
             }
           }
@@ -537,6 +543,7 @@
 
           state.allVerbs = parsed;
           state.unusedPool = [];
+          state.savedFirstBoardVerbs = [];
           state.rangeFrom = 1;
           state.rangeTo = parsed.length;
           document.getElementById('input-range-from').value = 1;
@@ -544,6 +551,8 @@
           document.getElementById('input-range-to').value = parsed.length;
           document.getElementById('input-range-to').max = parsed.length;
 
+          const badge = document.getElementById('verb-loaded-badge');
+          badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
           updateLoadedBadge(`${parsed.length} verbs loaded from ${file.name}`);
           statusEl.textContent = `Loaded "${file.name}" successfully.`;
           statusEl.className = 'text-xs text-emerald-700 font-semibold mt-1';
