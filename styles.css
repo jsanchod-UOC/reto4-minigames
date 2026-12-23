@@ -1,23 +1,260 @@
-/* ==========================================================================
-   IRREGULAR VERBS ARCADE — GLOBAL STYLESHEET
-   ========================================================================== */
+/* ============================================================================
+   GLOBAL STYLES & RESPONSIVE VIEWPORT SYSTEM (BRITISH ENGLISH)
+   Ensures 100% visibility at 100% browser zoom without scrolling.
+   ============================================================================ */
 
 :root {
-  --colour-surface: #F4F6F9;
-  --colour-player-x: #0077FF;
-  --colour-player-o: #FF5A36;
-  --colour-success: #10B981;
-  --colour-danger: #EF4444;
-  --colour-slate-text: #1E293B;
+  --bg-surface: #F4F6F9;
+  --card-bg: #FFFFFF;
+  --text-main: #1E293B;
+  --text-muted: #64748B;
+  --border-subtle: #E2E8F0;
+
+  --player-x: #0077FF;
+  --player-x-soft: #EFF6FF;
+  --player-o: #FF5A36;
+  --player-o-soft: #FFF1EE;
+  --success: #10B981;
+  --success-soft: #ECFDF5;
+  --danger: #EF4444;
+  --danger-soft: #FEF2F2;
+  --amber: #F59E0B;
+
+  /* Fluid spacing that shrinks automatically on short laptop/mobile screens */
+  --space-xs: clamp(0.25rem, 0.8dvh, 0.5rem);
+  --space-sm: clamp(0.4rem, 1.2dvh, 0.75rem);
+  --space-md: clamp(0.6rem, 1.8dvh, 1.25rem);
+  --space-lg: clamp(0.85rem, 2.2dvh, 1.75rem);
+
+  /* Fluid typography */
+  --text-xs: clamp(0.65rem, 1.4dvh, 0.8rem);
+  --text-sm: clamp(0.75rem, 1.65dvh, 0.95rem);
+  --text-base: clamp(0.85rem, 1.9dvh, 1.05rem);
+  --text-lg: clamp(1rem, 2.4dvh, 1.35rem);
+  --text-xl: clamp(1.2rem, 3.2dvh, 2rem);
+  --text-2xl: clamp(1.5rem, 4.2dvh, 2.6rem);
 }
 
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden; /* Guarantees no vertical or horizontal scrollbars */
+  background-color: var(--bg-surface);
+  color: var(--text-main);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Main page shell fits strictly inside 100dvh */
 body {
-  background-color: var(--colour-surface);
-  color: var(--colour-slate-text);
-  font-family: 'Inter', system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-sm) var(--space-md);
 }
 
-/* Crisp arcade entrance animation */
+/* Unified wrapper for menus and active games */
+.app-shell,
+.game-shell {
+  width: 100%;
+  max-width: min(96vw, 960px);
+  height: 100%;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-height: 0;
+}
+
+/* Allow internal scroll only inside modals or long review tables on tiny screens */
+.modal-card,
+.review-scroll {
+  max-height: 88dvh;
+  overflow-y: auto;
+}
+
+/* Compact top bar / HUD for all minigames */
+.game-hud,
+.hud-panel {
+  flex: 0 0 auto;
+  background: var(--card-bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: clamp(0.9rem, 2dvh, 1.5rem);
+  padding: var(--space-sm) var(--space-md);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+/* ============================================================================
+   NOUGHTS AND CROSSES — AUTO-SCALING 3x3 BOARD
+   ============================================================================ */
+#screen-game {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  gap: var(--space-sm);
+}
+
+#screen-game.hidden {
+  display: none !important;
+}
+
+#board-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: clamp(0.4rem, 1.4vmin, 1rem);
+  /* Proportional square size constrained by BOTH width and remaining height */
+  width: min(92vw, 58dvh, 520px);
+  height: min(92vw, 58dvh, 520px);
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 1 / 1;
+  margin: auto;
+  padding: var(--space-xs);
+}
+
+#board-grid button {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  border-radius: clamp(0.75rem, 2vmin, 1.5rem);
+  padding: clamp(0.25rem, 1vmin, 0.75rem);
+  font-size: clamp(0.85rem, 2.8vmin, 1.6rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ============================================================================
+   WHACK-A-MOLE — AUTO-SCALING 3x3 GRID
+   ============================================================================ */
+.mole-target-banner {
+  flex: 0 0 auto;
+  text-align: center;
+  padding: var(--space-xs) var(--space-md);
+  font-size: var(--text-lg);
+}
+
+.mole-grid,
+#mole-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: clamp(0.4rem, 1.5vmin, 1rem);
+  width: min(92vw, 56dvh, 500px);
+  height: min(92vw, 56dvh, 500px);
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 1 / 1;
+  margin: auto;
+}
+
+.mole-hole {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  border-radius: clamp(0.75rem, 2.5vmin, 1.5rem);
+  overflow: hidden;
+  position: relative;
+}
+
+.mole-tile,
+.mole-btn {
+  width: 100%;
+  height: 100%;
+  font-size: clamp(0.8rem, 2.5vmin, 1.35rem);
+  padding: clamp(0.2rem, 0.8vmin, 0.5rem);
+  word-break: break-word;
+}
+
+/* ============================================================================
+   VERB TINDER — AUTO-SCALING CARD STAGE & CONTROLS
+   ============================================================================ */
+.tinder-stage,
+#card-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.tinder-card,
+#swipe-card {
+  width: min(88vw, 38dvh, 360px);
+  height: min(52dvh, 420px);
+  max-height: 100%;
+  border-radius: clamp(1rem, 2.5dvh, 1.75rem);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  user-select: none;
+  touch-action: none;
+}
+
+.tinder-controls,
+#swipe-controls {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.75rem, 3vw, 2rem);
+  padding-bottom: var(--space-xs);
+}
+
+.tinder-btn {
+  width: clamp(3rem, 7dvh, 4.5rem);
+  height: clamp(3rem, 7dvh, 4.5rem);
+  border-radius: 9999px;
+  font-size: clamp(1.2rem, 3dvh, 1.8rem);
+}
+
+/* ============================================================================
+   BUTTONS, ANIMATIONS & ACCESSIBILITY
+   ============================================================================ */
+button {
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--player-x);
+  outline-offset: 2px;
+}
+
 @keyframes popIn {
   0% { transform: scale(0.92); opacity: 0; }
   100% { transform: scale(1); opacity: 1; }
@@ -28,106 +265,49 @@ body {
   50% { transform: scale(1.04); }
 }
 
-@keyframes shakeWrong {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-6px); }
-  40% { transform: translateX(6px); }
-  60% { transform: translateX(-4px); }
-  80% { transform: translateX(4px); }
-}
-
-@keyframes molePop {
-  0% { transform: translateY(100%) scale(0.85); opacity: 0; }
-  100% { transform: translateY(0) scale(1); opacity: 1; }
-}
-
 .animate-pop {
-  animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.animate-shake {
-  animation: shakeWrong 0.35s ease-in-out;
+  animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .winning-cell {
   animation: winPulse 0.9s ease-in-out infinite;
   box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.35);
-  border-color: var(--colour-success) !important;
+  border-color: var(--success) !important;
 }
 
-/* Accessibility focus rings */
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-a:focus-visible {
-  outline: 3px solid var(--colour-player-x);
-  outline-offset: 2px;
+/* ============================================================================
+   SHORT SCREENS / LANDSCAPE PHONES & COMPACT LAPTOPS
+   ============================================================================ */
+@media (max-height: 700px) {
+  body {
+    padding: 0.35rem 0.5rem;
+  }
+
+  .game-hud,
+  .hud-panel {
+    padding: 0.4rem 0.75rem;
+    gap: 0.35rem;
+  }
+
+  #board-grid,
+  .mole-grid,
+  #mole-grid {
+    width: min(88vw, 54dvh);
+    height: min(88vw, 54dvh);
+  }
 }
 
-/* Prevent accidental double-tap zoom on touchscreens/whiteboards */
-button,
-a {
-  touch-action: manipulation;
-}
+/* Mobile portrait adjustments */
+@media (max-width: 600px) {
+  .game-hud,
+  .hud-panel {
+    font-size: var(--text-sm);
+  }
 
-/* Whack-a-Mole Grid */
-.mole-hole {
-  position: relative;
-  overflow: hidden;
-  background: radial-gradient(circle at 50% 80%, #1E293B 0%, #334155 60%, #475569 100%);
-  box-shadow: inset 0 10px 18px rgba(15, 23, 42, 0.45);
-}
-
-.mole-btn {
-  animation: molePop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
-}
-
-.mole-btn:active {
-  transform: scale(0.92);
-}
-
-/* Verb Tinder Card Stack */
-.tinder-stage {
-  position: relative;
-  width: 100%;
-  max-width: 380px;
-  height: 360px;
-  margin: 0 auto;
-  touch-action: none;
-  user-select: none;
-}
-
-.tinder-card {
-  position: absolute;
-  inset: 0;
-  cursor: grab;
-  will-change: transform, opacity;
-  transition: box-shadow 0.2s ease, border-color 0.2s ease;
-}
-
-.tinder-card:active {
-  cursor: grabbing;
-}
-
-.tinder-card.is-returning {
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease;
-}
-
-.tinder-card.fly-right {
-  transition: transform 0.35s ease-in, opacity 0.35s ease-in;
-  transform: translateX(140%) rotate(22deg) !important;
-  opacity: 0;
-}
-
-.tinder-card.fly-left {
-  transition: transform 0.35s ease-in, opacity 0.35s ease-in;
-  transform: translateX(-140%) rotate(-22deg) !important;
-  opacity: 0;
-}
-
-.tinder-stamp {
-  opacity: 0;
-  transition: opacity 0.1s ease;
-  pointer-events: none;
+  #board-grid,
+  .mole-grid,
+  #mole-grid {
+    width: min(94vw, 56dvh);
+    height: min(94vw, 56dvh);
+  }
 }
