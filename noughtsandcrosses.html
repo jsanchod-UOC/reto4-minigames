@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Noughts and Crosses: Irregular Verbs</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            surface: '#F4F6F9',
+            playerX: '#0077FF',
+            playerO: '#FF5A36',
+            success: '#10B981',
+            danger: '#EF4444',
+            slateText: '#1E293B'
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Load shared verb database and localStorage persistence manager -->
+  <script src="verbs.js"></script>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 md:p-8 selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- Main App Container -->
+  <div class="w-full max-w-4xl mx-auto">
+
+    <!-- Persistent Navigation Bar -->
+    <div class="flex items-center justify-between mb-4">
+      <a href="index.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-slate-100 border border-slate-200 shadow-sm text-sm font-bold text-slate-700 transition-all">
+        <span aria-hidden="true">&larr;</span> Back to Menu
+      </a>
+      <span id="top-source-indicator" class="text-xs font-semibold text-slate-400"></span>
+    </div>
+
+    <!-- ==========================================
+         SCREEN 1: START AND SETUP
+         ========================================== -->
+    <section id="screen-setup" class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8 md:p-10 animate-pop">
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider mb-3">
+          <span>Grammar Arcade</span>
+          <span>&bull;</span>
+          <span>CEFR A2 / B1</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-slate-900">
+          Noughts and Crosses: <span class="text-playerX">Irregular</span> <span class="text-playerO">Verbs</span>
+        </h1>
+        <p class="mt-2 text-slate-500 text-sm sm:text-base max-w-xl mx-auto">
+          Master the Past Simple and Past Participle by claiming three in a row.
+        </p>
+      </div>
+
+      <div class="space-y-6">
+        <!-- Game Mode -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Game Mode</label>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" id="btn-mode-pvp" onclick="setGameMode('pvp')" class="mode-btn py-3 px-4 rounded-2xl border-2 font-bold text-sm sm:text-base transition-all border-playerX bg-blue-50 text-playerX">
+              2 Players / Teams
+            </button>
+            <button type="button" id="btn-mode-ai" onclick="setGameMode('ai')" class="mode-btn py-3 px-4 rounded-2xl border-2 font-bold text-sm sm:text-base transition-all border-slate-200 bg-white text-slate-600 hover:border-slate-300">
+              vs. Computer (AI)
+            </button>
+          </div>
+        </div>
+
+        <!-- Player Names -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="input-player-x" class="block text-xs font-bold uppercase tracking-wider text-playerX mb-1.5">Player / Team X</label>
+            <input type="text" id="input-player-x" value="Player X" maxlength="20" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 font-semibold text-slate-800 focus:border-playerX transition-colors" placeholder="Enter name for X">
+          </div>
+          <div>
+            <label for="input-player-o" class="block text-xs font-bold uppercase tracking-wider text-playerO mb-1.5">Player / Team O</label>
+            <input type="text" id="input-player-o" value="Player O" maxlength="20" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 font-semibold text-slate-800 focus:border-playerO transition-colors disabled:bg-slate-100 disabled:text-slate-500" placeholder="Enter name for O">
+          </div>
+        </div>
+
+        <!-- Difficulty & Match Length -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Difficulty</label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" id="btn-diff-basic" onclick="setDifficulty('basic')" class="py-3 px-3 rounded-2xl border-2 font-bold text-sm transition-all border-playerX bg-blue-50 text-playerX">
+                Basic (1 blank)
+              </button>
+              <button type="button" id="btn-diff-advanced" onclick="setDifficulty('advanced')" class="py-3 px-3 rounded-2xl border-2 font-bold text-sm transition-all border-slate-200 bg-white text-slate-600 hover:border-slate-300">
+                Advanced (2 blanks)
+              </button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Match Length</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" id="btn-len-1" onclick="setMatchLength(1)" class="py-3 px-2 rounded-2xl border-2 font-bold text-sm transition-all border-playerX bg-blue-50 text-playerX">
+                Single
+              </button>
+              <button type="button" id="btn-len-3" onclick="setMatchLength(3)" class="py-3 px-2 rounded-2xl border-2 font-bold text-sm transition-all border-slate-200 bg-white text-slate-600 hover:border-slate-300">
+                Best of 3
+              </button>
+              <button type="button" id="btn-len-5" onclick="setMatchLength(5)" class="py-3 px-2 rounded-2xl border-2 font-bold text-sm transition-all border-slate-200 bg-white text-slate-600 hover:border-slate-300">
+                Best of 5
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Verb Range Selector -->
+        <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Active Verb Range</span>
+            <span id="verb-loaded-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+              0 verbs loaded
+            </span>
+          </div>
+          <div class="grid grid-cols-2 gap-4 items-end">
+            <div>
+              <label for="input-range-from" class="block text-xs font-semibold text-slate-500 mb-1">From verb #</label>
+              <input type="number" id="input-range-from" min="1" value="1" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 bg-white font-bold text-slate-800 focus:border-playerX">
+            </div>
+            <div>
+              <label for="input-range-to" class="block text-xs font-semibold text-slate-500 mb-1">To verb #</label>
+              <input type="number" id="input-range-to" min="1" value="81" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 bg-white font-bold text-slate-800 focus:border-playerX">
+            </div>
+          </div>
+          <p id="range-error" class="hidden text-xs font-semibold text-danger mt-2"></p>
+        </div>
+
+        <!-- Primary Start Button -->
+        <button type="button" onclick="startNewMatch()" class="w-full py-4 rounded-2xl bg-playerX hover:bg-blue-600 active:scale-[0.99] text-white font-extrabold text-lg sm:text-xl shadow-md shadow-blue-500/20 transition-all">
+          Start
+        </button>
+
+        <p class="text-center text-xs font-medium text-slate-400">
+          Need to upload a custom verb list? Use <a href="index.html" class="underline hover:text-slate-600 font-semibold">Manage Verbs</a> in the Main Menu.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SCREEN 2: GAME BOARD
+         ========================================== -->
+    <section id="screen-game" class="hidden animate-pop">
+      <!-- Top Header / Scoreboard -->
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-4 sm:p-5 mb-5 flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <button type="button" onclick="returnToSetup()" class="text-sm font-bold text-slate-500 hover:text-slate-800 px-3 py-1.5 rounded-xl hover:bg-slate-100 transition-colors">
+            &larr; Match Setup
+          </button>
+          <div id="series-indicator" class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-100 text-slate-600">
+            Single Game
+          </div>
+          <div id="pool-indicator" class="text-xs font-semibold text-slate-400">
+            Pool: --
+          </div>
+        </div>
+
+        <!-- Scoreboard Grid -->
+        <div class="grid grid-cols-2 gap-3 sm:gap-4">
+          <div id="score-card-x" class="flex items-center justify-between p-3 sm:p-4 rounded-2xl border-2 border-playerX bg-blue-50/70 transition-all">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-playerX text-white flex items-center justify-center font-black text-xl sm:text-2xl shrink-0" aria-hidden="true">
+                &times;
+              </div>
+              <div class="min-w-0">
+                <div id="display-name-x" class="font-bold text-slate-900 text-sm sm:text-base truncate">Player X</div>
+                <div class="text-xs font-semibold text-playerX">Rounds Won</div>
+              </div>
+            </div>
+            <div id="score-x" class="text-2xl sm:text-3xl font-black text-playerX pl-2">0</div>
+          </div>
+
+          <div id="score-card-o" class="flex items-center justify-between p-3 sm:p-4 rounded-2xl border-2 border-slate-200 bg-white transition-all">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-playerO text-white flex items-center justify-center font-black text-xl sm:text-2xl shrink-0" aria-hidden="true">
+                &#9675;
+              </div>
+              <div class="min-w-0">
+                <div id="display-name-o" class="font-bold text-slate-900 text-sm sm:text-base truncate">Player O</div>
+                <div class="text-xs font-semibold text-playerO">Rounds Won</div>
+              </div>
+            </div>
+            <div id="score-o" class="text-2xl sm:text-3xl font-black text-playerO pl-2">0</div>
+          </div>
+        </div>
+
+        <!-- Active Turn Indicator -->
+        <div id="turn-banner" class="text-center py-2.5 px-4 rounded-2xl font-bold text-sm sm:text-base bg-blue-50 text-playerX border border-blue-200 flex items-center justify-center gap-2">
+          <span id="turn-symbol" class="text-lg font-black">&times;</span>
+          <span id="turn-text">Player X's turn — Choose a verb!</span>
+        </div>
+      </div>
+
+      <!-- 3x3 Interactive Board -->
+      <div id="board-grid" class="grid grid-cols-3 gap-3 sm:gap-4 max-w-2xl mx-auto">
+        <!-- Cells generated dynamically via JavaScript -->
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SCREEN 3: RESULTS AND REVIEW
+         ========================================== -->
+    <section id="screen-results" class="hidden bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8 md:p-10 animate-pop">
+      <div class="text-center mb-8">
+        <div id="winner-badge" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-bold uppercase tracking-wider mb-3 bg-emerald-100 text-emerald-800">
+          Match Complete
+        </div>
+        <h2 id="winner-headline" class="text-3xl sm:text-4xl font-black text-slate-900">
+          Player X Wins!
+        </h2>
+        <p id="final-series-score" class="mt-2 text-lg font-bold text-slate-500">
+          Final Score: 1 - 0
+        </p>
+      </div>
+
+      <!-- Stats Summary -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+        <div class="p-4 sm:p-5 rounded-2xl border-2 border-blue-100 bg-blue-50/50">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="w-7 h-7 rounded-lg bg-playerX text-white font-black flex items-center justify-center text-sm">&times;</span>
+            <h3 id="stats-name-x" class="font-bold text-slate-900 text-lg">Player X</h3>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-center">
+            <div class="bg-white rounded-xl p-3 border border-blue-100">
+              <div id="stats-correct-x" class="text-2xl font-black text-success">0</div>
+              <div class="text-xs font-semibold text-slate-500 uppercase">Correct</div>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-blue-100">
+              <div id="stats-incorrect-x" class="text-2xl font-black text-danger">0</div>
+              <div class="text-xs font-semibold text-slate-500 uppercase">Incorrect</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-5 rounded-2xl border-2 border-orange-100 bg-orange-50/50">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="w-7 h-7 rounded-lg bg-playerO text-white font-black flex items-center justify-center text-sm">&#9675;</span>
+            <h3 id="stats-name-o" class="font-bold text-slate-900 text-lg">Player O</h3>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-center">
+            <div class="bg-white rounded-xl p-3 border border-orange-100">
+              <div id="stats-correct-o" class="text-2xl font-black text-success">0</div>
+              <div class="text-xs font-semibold text-slate-500 uppercase">Correct</div>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-orange-100">
+              <div id="stats-incorrect-o" class="text-2xl font-black text-danger">0</div>
+              <div class="text-xs font-semibold text-slate-500 uppercase">Incorrect</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Verbs to Review Table -->
+      <div class="mb-8">
+        <h3 class="text-lg font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+          <span>Verbs to Review</span>
+        </h3>
+        <div id="review-container" class="rounded-2xl border border-slate-200 overflow-hidden">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <button type="button" onclick="rematchSameVerbs()" class="py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base transition-all">
+          Rematch (same verbs)
+        </button>
+        <button type="button" onclick="newGameNewVerbs()" class="py-3.5 px-4 rounded-2xl bg-playerX hover:bg-blue-600 text-white font-bold text-sm sm:text-base transition-all">
+          New Game (new verbs)
+        </button>
+        <a href="index.html" class="py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm sm:text-base text-center transition-all">
+          Back to Menu
+        </a>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ==========================================
+       ANSWER & SUDDEN DEATH DIALOGUE
+       ========================================== -->
+  <div id="answer-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-verb-title">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 p-6 sm:p-8 animate-pop">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <span id="modal-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-50 text-playerX">
+          Player X's Turn
+        </span>
+        <button type="button" id="modal-close-btn" onclick="closeModalWithoutPenalty()" class="text-slate-400 hover:text-slate-700 font-bold text-xl leading-none px-2 py-1 rounded-lg hover:bg-slate-100" aria-label="Cancel">
+          &times;
+        </button>
+      </div>
+
+      <div id="sudden-death-banner" class="hidden mb-4 p-3 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-sm font-semibold text-center">
+        <strong>Sudden Death Tie-Breaker!</strong> Board is full. First player to answer correctly while the opponent misses wins the round!
+      </div>
+
+      <div class="text-center mb-6">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Infinitive Verb</div>
+        <h2 id="modal-verb-title" class="text-4xl sm:text-5xl font-black text-slate-900 tracking-tight">
+          to go
+        </h2>
+      </div>
+
+      <form id="answer-form" onsubmit="handleAnswerSubmit(event)" class="space-y-4">
+        <div id="field-past-container">
+          <label for="input-past" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Past Simple</label>
+          <input type="text" id="input-past" autocomplete="off" autocapitalize="none" spellcheck="false" class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-300 text-lg sm:text-xl font-bold text-slate-900 focus:border-playerX transition-colors" placeholder="Type Past Simple...">
+          <p id="hint-past" class="hidden text-xs font-medium text-slate-500 mt-1.5"></p>
+        </div>
+
+        <div id="field-participle-container">
+          <label for="input-participle" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Past Participle</label>
+          <input type="text" id="input-participle" autocomplete="off" autocapitalize="none" spellcheck="false" class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-300 text-lg sm:text-xl font-bold text-slate-900 focus:border-playerX transition-colors" placeholder="Type Past Participle...">
+          <p id="hint-participle" class="hidden text-xs font-medium text-slate-500 mt-1.5"></p>
+        </div>
+
+        <div id="modal-feedback" class="hidden rounded-2xl p-4 font-semibold text-sm sm:text-base flex items-start gap-3">
+          <span id="feedback-icon" class="text-xl leading-none shrink-0"></span>
+          <div id="feedback-message" class="leading-snug"></div>
+        </div>
+
+        <div class="pt-2">
+          <button type="submit" id="btn-check-answer" class="w-full py-3.5 rounded-2xl bg-playerX hover:bg-blue-600 text-white font-extrabold text-lg transition-all shadow-md shadow-blue-500/20">
+            Check
+          </button>
+          <button type="button" id="btn-continue-turn" onclick="continueAfterFeedback()" class="hidden w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-lg transition-all">
+            Continue
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Round Over Overlay Notification -->
+  <div id="round-over-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 p-6 sm:p-8 text-center animate-pop">
+      <div id="round-over-badge" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 mb-3">
+        Round Complete
+      </div>
+      <h2 id="round-over-title" class="text-3xl font-black text-slate-900 mb-2">
+        Player X wins this board!
+      </h2>
+      <p id="round-over-subtitle" class="text-slate-500 font-medium mb-6">
+        Score: 1 - 0
+      </p>
+      <button type="button" onclick="proceedAfterRound()" class="w-full py-3.5 rounded-2xl bg-playerX hover:bg-blue-600 text-white font-extrabold text-lg transition-all">
+        Next Round
+      </button>
+    </div>
+  </div>
+
+  <script src="noughtsandcrosses.js"></script>
+</body>
+</html>

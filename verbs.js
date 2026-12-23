@@ -1,23 +1,23 @@
 /**
  * ============================================================================
- *  NOUGHTS AND CROSSES: IRREGULAR VERBS — TEACHER CONFIGURATION FILE
+ *  IRREGULAR VERBS ARCADE — TEACHER CONFIGURATION & PERSISTENCE FILE
  * ============================================================================
  *
  *  Source: NY4 Irregular verbs-1.pdf (81 verbs)
  *
- *  How to customize this file before class:
+ *  How to customise this file before class:
  *  1. Adjust defaultStart and defaultEnd inside GAME_CONFIG below to choose
- *     which numbered verbs are selected by default when the game opens.
+ *     which numbered verbs are selected by default when the app opens.
  *  2. Add, edit, or delete verbs in the IRREGULAR_VERBS list below.
- *  3. Use a slash "/" for alternative spellings (students can type either one
+ *  3. Use a slash "/" for alternative spellings (learners can type either one
  *     or both): e.g., { infinitive: "learn", past: "learnt/learned", participle: "learnt/learned" }
  *  4. Use "&" if you want to strictly REQUIRE both forms (e.g., past: "was&were").
  */
 
 const GAME_CONFIG = {
-  // Default starting verb number (1-indexed) shown on the Setup Screen
+  // Default starting verb number (1-indexed)
   defaultStart: 1,
-  // Default ending verb number (1-indexed) shown on the Setup Screen
+  // Default ending verb number (1-indexed)
   defaultEnd: 81
 };
 
@@ -104,3 +104,83 @@ const IRREGULAR_VERBS = [
   /* 80 */ { infinitive: "win", past: "won", participle: "won" },
   /* 81 */ { infinitive: "write", past: "wrote", participle: "written" }
 ];
+
+/* ============================================================================
+ *  CROSS-PAGE PERSISTENCE MANAGER (localStorage)
+ *  Exposes window.verbStore and window.verbsData for all minigames.
+ * ============================================================================ */
+const STORAGE_KEYS = {
+  customVerbs: 'irregular_verbs_arcade_custom_list',
+  sourceLabel: 'irregular_verbs_arcade_source_label',
+  rangeFrom: 'irregular_verbs_arcade_range_from',
+  rangeTo: 'irregular_verbs_arcade_range_to'
+};
+
+window.verbStore = {
+  getData() {
+    let verbs = IRREGULAR_VERBS;
+    let sourceLabel = 'verbs.js';
+
+    try {
+      const storedVerbs = localStorage.getItem(STORAGE_KEYS.customVerbs);
+      if (storedVerbs) {
+        const parsed = JSON.parse(storedVerbs);
+        if (Array.isArray(parsed) && parsed.length >= 9) {
+          verbs = parsed;
+          sourceLabel = localStorage.getItem(STORAGE_KEYS.sourceLabel) || 'custom file';
+        }
+      }
+    } catch (e) {
+      // Fallback safely to IRREGULAR_VERBS if localStorage is unavailable
+    }
+
+    const total = verbs.length;
+    let rangeFrom = Math.max(1, Math.min(GAME_CONFIG.defaultStart || 1, total));
+    let rangeTo = Math.max(rangeFrom, Math.min(GAME_CONFIG.defaultEnd || total, total));
+
+    try {
+      const storedFrom = parseInt(localStorage.getItem(STORAGE_KEYS.rangeFrom), 10);
+      const storedTo = parseInt(localStorage.getItem(STORAGE_KEYS.rangeTo), 10);
+      if (!isNaN(storedFrom) && !isNaN(storedTo) && storedFrom >= 1 && storedTo <= total && (storedTo - storedFrom + 1) >= 9) {
+        rangeFrom = storedFrom;
+        rangeTo = storedTo;
+      }
+    } catch (e) {
+      // Ignore storage read errors
+    }
+
+    const data = { verbs, sourceLabel, rangeFrom, rangeTo };
+    window.verbsData = data;
+    return data;
+  },
+
+  getActiveVerbs() {
+    const data = this.getData();
+    return data.verbs.slice(data.rangeFrom - 1, data.rangeTo);
+  },
+
+  saveCustomVerbs(verbsArray, label) {
+    localStorage.setItem(STORAGE_KEYS.customVerbs, JSON.stringify(verbsArray));
+    localStorage.setItem(STORAGE_KEYS.sourceLabel, label || 'custom file');
+    localStorage.setItem(STORAGE_KEYS.rangeFrom, '1');
+    localStorage.setItem(STORAGE_KEYS.rangeTo, String(verbsArray.length));
+    this.getData();
+  },
+
+  saveRange(fromVal, toVal) {
+    localStorage.setItem(STORAGE_KEYS.rangeFrom, String(fromVal));
+    localStorage.setItem(STORAGE_KEYS.rangeTo, String(toVal));
+    this.getData();
+  },
+
+  resetToDefaults() {
+    localStorage.removeItem(STORAGE_KEYS.customVerbs);
+    localStorage.removeItem(STORAGE_KEYS.sourceLabel);
+    localStorage.removeItem(STORAGE_KEYS.rangeFrom);
+    localStorage.removeItem(STORAGE_KEYS.rangeTo);
+    this.getData();
+  }
+};
+
+// Initialise global window.verbsData immediately when loaded
+window.verbStore.getData();

@@ -1,0 +1,133 @@
+/* ==========================================================================
+   IRREGULAR VERBS ARCADE — GLOBAL STYLESHEET
+   ========================================================================== */
+
+:root {
+  --colour-surface: #F4F6F9;
+  --colour-player-x: #0077FF;
+  --colour-player-o: #FF5A36;
+  --colour-success: #10B981;
+  --colour-danger: #EF4444;
+  --colour-slate-text: #1E293B;
+}
+
+body {
+  background-color: var(--colour-surface);
+  color: var(--colour-slate-text);
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+/* Crisp arcade entrance animation */
+@keyframes popIn {
+  0% { transform: scale(0.92); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes winPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+@keyframes shakeWrong {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+@keyframes molePop {
+  0% { transform: translateY(100%) scale(0.85); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.animate-pop {
+  animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-shake {
+  animation: shakeWrong 0.35s ease-in-out;
+}
+
+.winning-cell {
+  animation: winPulse 0.9s ease-in-out infinite;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.35);
+  border-color: var(--colour-success) !important;
+}
+
+/* Accessibility focus rings */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--colour-player-x);
+  outline-offset: 2px;
+}
+
+/* Prevent accidental double-tap zoom on touchscreens/whiteboards */
+button,
+a {
+  touch-action: manipulation;
+}
+
+/* Whack-a-Mole Grid */
+.mole-hole {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 80%, #1E293B 0%, #334155 60%, #475569 100%);
+  box-shadow: inset 0 10px 18px rgba(15, 23, 42, 0.45);
+}
+
+.mole-btn {
+  animation: molePop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.mole-btn:active {
+  transform: scale(0.92);
+}
+
+/* Verb Tinder Card Stack */
+.tinder-stage {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  height: 360px;
+  margin: 0 auto;
+  touch-action: none;
+  user-select: none;
+}
+
+.tinder-card {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  will-change: transform, opacity;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.tinder-card:active {
+  cursor: grabbing;
+}
+
+.tinder-card.is-returning {
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease;
+}
+
+.tinder-card.fly-right {
+  transition: transform 0.35s ease-in, opacity 0.35s ease-in;
+  transform: translateX(140%) rotate(22deg) !important;
+  opacity: 0;
+}
+
+.tinder-card.fly-left {
+  transition: transform 0.35s ease-in, opacity 0.35s ease-in;
+  transform: translateX(-140%) rotate(-22deg) !important;
+  opacity: 0;
+}
+
+.tinder-stamp {
+  opacity: 0;
+  transition: opacity 0.1s ease;
+  pointer-events: none;
+}

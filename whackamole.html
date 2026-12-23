@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Whack-a-Mole: Irregular Verbs</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            surface: '#F4F6F9',
+            playerX: '#0077FF',
+            playerO: '#FF5A36',
+            success: '#10B981',
+            danger: '#EF4444',
+            slateText: '#1E293B'
+          }
+        }
+      }
+    };
+  </script>
+  <script src="verbs.js"></script>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 md:p-8 selection:bg-orange-100 selection:text-orange-900">
+
+  <div class="w-full max-w-2xl mx-auto">
+    <!-- Persistent Navigation -->
+    <div class="flex items-center justify-between mb-4">
+      <a href="index.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-slate-100 border border-slate-200 shadow-sm text-sm font-bold text-slate-700 transition-all">
+        <span aria-hidden="true">&larr;</span> Back to Menu
+      </a>
+      <span id="mole-pool-badge" class="text-xs font-semibold text-slate-400"></span>
+    </div>
+
+    <!-- Start Screen -->
+    <section id="mole-start-screen" class="bg-white rounded-3xl shadow-sm border border-slate-200 p-8 text-center animate-pop">
+      <div class="w-20 h-20 rounded-3xl bg-orange-50 text-playerO flex items-center justify-center text-4xl mx-auto mb-5" aria-hidden="true">
+        &#128296;
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-black text-slate-900 mb-3">Whack-a-Mole</h1>
+      <p class="text-slate-500 max-w-md mx-auto mb-6">
+        Read the target verb and tense at the top. Whack the mole holding the correct conjugation before the 60-second timer runs out! Wrong hits cost <strong>1 life</strong> and <strong>3 seconds</strong>.
+      </p>
+      <button type="button" onclick="startMoleGame()" class="px-10 py-4 rounded-2xl bg-playerO hover:bg-orange-600 text-white font-extrabold text-lg shadow-md shadow-orange-500/20 transition-all active:scale-95">
+        Start Game
+      </button>
+    </section>
+
+    <!-- Active Game Screen -->
+    <section id="mole-game-screen" class="hidden animate-pop">
+      <!-- HUD -->
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-4 sm:p-5 mb-5">
+        <div class="grid grid-cols-3 gap-3 text-center mb-4">
+          <div class="bg-slate-50 rounded-2xl p-2.5 border border-slate-100">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Score</div>
+            <div id="mole-score" class="text-2xl font-black text-playerO">0</div>
+          </div>
+          <div class="bg-slate-50 rounded-2xl p-2.5 border border-slate-100">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Time</div>
+            <div id="mole-timer" class="text-2xl font-black text-slate-900">60s</div>
+          </div>
+          <div class="bg-slate-50 rounded-2xl p-2.5 border border-slate-100">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Lives</div>
+            <div id="mole-lives" class="text-xl font-black text-danger tracking-widest">&hearts;&hearts;&hearts;</div>
+          </div>
+        </div>
+
+        <!-- Target Prompt -->
+        <div id="mole-target-box" class="text-center py-3 px-4 rounded-2xl bg-blue-50 border-2 border-playerX/30 transition-colors">
+          <div id="mole-target-tense" class="text-xs font-extrabold uppercase tracking-wider text-playerX mb-0.5">
+            Past Simple
+          </div>
+          <div id="mole-target-verb" class="text-3xl sm:text-4xl font-black text-slate-900">
+            go
+          </div>
+        </div>
+      </div>
+
+      <!-- 3x3 Mole Grid -->
+      <div id="mole-grid" class="grid grid-cols-3 gap-3 sm:gap-4">
+        <!-- Holes generated dynamically -->
+      </div>
+    </section>
+
+    <!-- Game Over Screen -->
+    <section id="mole-over-screen" class="hidden bg-white rounded-3xl shadow-sm border border-slate-200 p-8 text-center animate-pop">
+      <div class="inline-block px-4 py-1.5 rounded-full bg-orange-100 text-playerO text-xs font-bold uppercase tracking-wider mb-3">
+        Game Over
+      </div>
+      <h2 id="mole-over-title" class="text-3xl sm:text-4xl font-black text-slate-900 mb-2">Time's Up!</h2>
+      <p class="text-slate-500 font-semibold text-lg mb-6">
+        Final Score: <span id="mole-final-score" class="text-playerO font-black text-2xl">0</span>
+      </p>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button type="button" onclick="startMoleGame()" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-playerO hover:bg-orange-600 text-white font-extrabold text-base transition-all">
+          Retry
+        </button>
+        <a href="index.html" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-base transition-all">
+          Back to Menu
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <script src="whackamole.js"></script>
+</body>
+</html>
