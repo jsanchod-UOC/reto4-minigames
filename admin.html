@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Configuration Manager — Irregular Verbs Arcade</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            surface: '#F4F6F9',
+            playerX: '#0077FF',
+            playerO: '#FF5A36',
+            success: '#10B981',
+            danger: '#EF4444',
+            slateText: '#1E293B'
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Load current config.js if present to pre-fill the form -->
+  <script src="config.js"></script>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start p-4 sm:p-6 md:p-8 selection:bg-blue-100 selection:text-blue-900">
+
+  <div class="w-full max-w-3xl mx-auto animate-pop">
+    <!-- Top Navigation -->
+    <div class="flex items-center justify-between mb-5">
+      <a href="index.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-slate-100 border border-slate-200 shadow-sm text-sm font-bold text-slate-700 transition-all">
+        <span aria-hidden="true">&larr;</span> Back to Menu
+      </a>
+      <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-50 text-playerX border border-blue-100">
+        Admin Utility
+      </span>
+    </div>
+
+    <!-- Main Card -->
+    <main class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8 md:p-10">
+      <header class="mb-8">
+        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+          School Configuration Manager
+        </h1>
+        <p class="mt-2 text-sm sm:text-base text-slate-500">
+          Update the parameters for <strong>config.js</strong> below. Download the generated file and replace your existing <code>config.js</code> in the project folder to apply changes across all pages.
+        </p>
+      </header>
+
+      <!-- Form -->
+      <form id="config-form" class="space-y-6" onsubmit="event.preventDefault(); downloadConfigFile();">
+        <!-- School Name -->
+        <div>
+          <label for="cfg-schoolName" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            School Name
+          </label>
+          <input
+            type="text"
+            id="cfg-schoolName"
+            placeholder="e.g. IES Example"
+            class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 font-semibold text-slate-800 focus:border-playerX transition-colors"
+            oninput="updateOutputs()"
+          >
+          <p class="mt-1 text-xs text-slate-400">Appended to browser tab titles across all minigames.</p>
+        </div>
+
+        <!-- Subject & Level Badge -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="cfg-subject" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+              Subject / Department Label
+            </label>
+            <input
+              type="text"
+              id="cfg-subject"
+              placeholder="e.g. English"
+              class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 font-semibold text-slate-800 focus:border-playerX transition-colors"
+              oninput="updateOutputs()"
+            >
+          </div>
+          <div>
+            <label for="cfg-levelBadge" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+              Level / Subtitle Badge
+            </label>
+            <input
+              type="text"
+              id="cfg-levelBadge"
+              placeholder="e.g. 4th ESO"
+              class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 font-semibold text-slate-800 focus:border-playerX transition-colors"
+              oninput="updateOutputs()"
+            >
+          </div>
+        </div>
+
+        <!-- Footer Text -->
+        <div>
+          <label for="cfg-footerText" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            Footer Text
+          </label>
+          <input
+            type="text"
+            id="cfg-footerText"
+            placeholder="e.g. © 2026 IES Example — English Department"
+            class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 font-semibold text-slate-800 focus:border-playerX transition-colors"
+            oninput="updateOutputs()"
+          >
+          <p class="mt-1 text-xs text-slate-400">Displayed at the bottom of the main menu (index.html).</p>
+        </div>
+
+        <!-- Show Verb Counts Toggle -->
+        <div class="flex items-start justify-between gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <div>
+            <label for="cfg-showVerbCounts" class="block text-sm font-bold text-slate-800 cursor-pointer">
+              Show Verb Counters &amp; Upload Helper Links
+            </label>
+            <p class="text-xs text-slate-500 mt-0.5">
+              When disabled, technical counters (<code>#hub-verb-badge</code>, <code>#top-source-indicator</code>, <code>#mole-pool-badge</code>, <code>#pool-indicator</code>) and upload helper links are hidden from students.
+            </p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0 mt-1">
+            <input type="checkbox" id="cfg-showVerbCounts" class="sr-only peer" onchange="updateOutputs()">
+            <div class="w-12 h-7 bg-slate-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-playerX rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-success"></div>
+          </label>
+        </div>
+
+        <!-- Live Visual Preview -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">
+            Live Preview (Main Menu)
+          </div>
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm text-slate-600 text-xs font-bold uppercase tracking-wider mb-3">
+            <span id="preview-subject">English</span>
+            <span>&bull;</span>
+            <span id="preview-level">4th ESO</span>
+          </div>
+          <div id="preview-counter" class="text-xs font-bold text-emerald-700 bg-emerald-100 inline-block px-3 py-1 rounded-full mb-3 ml-2">
+            81 verbs loaded (verbs.js)
+          </div>
+          <div class="text-xs font-semibold text-slate-400 pt-2 border-t border-slate-200" id="preview-footer">
+            © 2026 IES Example — English Department
+          </div>
+        </div>
+
+        <!-- Generated Code Preview -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Generated config.js Preview</span>
+            <button type="button" onclick="copyConfigCode()" class="text-xs font-bold text-playerX hover:underline">
+              Copy Code
+            </button>
+          </div>
+          <pre id="code-preview" class="w-full rounded-2xl bg-slate-900 text-slate-100 p-4 text-xs font-mono overflow-x-auto max-h-60 leading-relaxed"></pre>
+        </div>
+
+        <!-- Status Message -->
+        <div id="status-banner" class="hidden rounded-2xl p-3.5 text-sm font-bold text-center"></div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+          <button type="button" onclick="resetToDefaults()" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-all">
+            Reset to Defaults
+          </button>
+          <div class="flex flex-col sm:flex-row w-full sm:w-auto gap-3">
+            <button type="button" onclick="copyConfigCode()" class="w-full sm:w-auto px-6 py-3 rounded-2xl border-2 border-slate-200 hover:border-playerX bg-white text-slate-700 hover:text-playerX font-bold text-sm transition-all">
+              Copy to Clipboard
+            </button>
+            <button type="submit" class="w-full sm:w-auto px-8 py-3 rounded-2xl bg-playerX hover:bg-blue-600 text-white font-extrabold text-sm shadow-md shadow-blue-500/20 transition-all active:scale-95">
+              Download config.js
+            </button>
+          </div>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    const DEFAULTS = {
+      schoolName: 'IES Example',
+      subject: 'English',
+      levelBadge: '4th ESO',
+      footerText: '© 2026 IES Example — English Department',
+      showVerbCounts: false
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const current = window.SCHOOL_CONFIG || DEFAULTS;
+      document.getElementById('cfg-schoolName').value = current.schoolName ?? DEFAULTS.schoolName;
+      document.getElementById('cfg-subject').value = current.subject ?? DEFAULTS.subject;
+      document.getElementById('cfg-levelBadge').value = current.levelBadge ?? DEFAULTS.levelBadge;
+      document.getElementById('cfg-footerText').value = current.footerText ?? DEFAULTS.footerText;
+      document.getElementById('cfg-showVerbCounts').checked =
+        typeof current.showVerbCounts === 'boolean' ? current.showVerbCounts : DEFAULTS.showVerbCounts;
+
+      updateOutputs();
+    });
+
+    function getFormValues() {
+      return {
+        schoolName: document.getElementById('cfg-schoolName').value.trim(),
+        subject: document.getElementById('cfg-subject').value.trim(),
+        levelBadge: document.getElementById('cfg-levelBadge').value.trim(),
+        footerText: document.getElementById('cfg-footerText').value.trim(),
+        showVerbCounts: document.getElementById('cfg-showVerbCounts').checked
+      };
+    }
+
+    function escapeString(str) {
+      return JSON.stringify(str);
+    }
+
+    function buildConfigJsContent(values) {
+      return `/**
+ * ============================================================================
+ *  IRREGULAR VERBS ARCADE — SCHOOL CUSTOMISATION CONFIGURATION
+ * ============================================================================
+ *
+ *  Edit ONLY this file whenever you move to a new school or want to update
+ *  branding, labels, or technical counters across all pages.
+ *
+ *  If any text field is left empty (""), safe default values will be used.
+ */
+
+window.SCHOOL_CONFIG = {
+  // Name of the school (used in browser tab titles and footer if needed)
+  schoolName: ${escapeString(values.schoolName)},
+
+  // Subject or department label shown in the top badge (e.g. "English")
+  subject: ${escapeString(values.subject)},
+
+  // Optional level or subtitle shown beside the subject (e.g. "4th ESO")
+  levelBadge: ${escapeString(values.levelBadge)},
+
+  // Footer text displayed at the bottom of the main menu (index.html)
+  footerText: ${escapeString(values.footerText)},
+
+  // Set to true to show technical verb counters & upload helper links,
+  // or false to keep the interface clean for students.
+  showVerbCounts: ${values.showVerbCounts}
+};
+
+/* ============================================================================
+ *  AUTOMATIC DOM INJECTION (Do not edit below unless changing behaviour)
+ * ============================================================================ */
+document.addEventListener("DOMContentLoaded", () => {
+  const defaults = {
+    schoolName: "Irregular Verbs Arcade",
+    subject: "Grammar Arcade",
+    levelBadge: "CEFR A2 / B1",
+    footerText: "Irregular Verbs Arcade • Built for interactive classrooms & self-study",
+    showVerbCounts: true
+  };
+
+  const raw = window.SCHOOL_CONFIG || {};
+  const config = {
+    schoolName: (raw.schoolName && raw.schoolName.trim()) ? raw.schoolName.trim() : defaults.schoolName,
+    subject: (raw.subject && raw.subject.trim()) ? raw.subject.trim() : defaults.subject,
+    levelBadge: (raw.levelBadge && raw.levelBadge.trim()) ? raw.levelBadge.trim() : defaults.levelBadge,
+    footerText: (raw.footerText && raw.footerText.trim()) ? raw.footerText.trim() : defaults.footerText,
+    showVerbCounts: typeof raw.showVerbCounts === "boolean" ? raw.showVerbCounts : defaults.showVerbCounts
+  };
+
+  // 1. Inject text into elements with data-config="..."
+  document.querySelectorAll("[data-config]").forEach((el) => {
+    const key = el.getAttribute("data-config");
+    if (key in config && typeof config[key] === "string") {
+      el.textContent = config[key];
+    }
+  });
+
+  // 2. Append schoolName to the browser tab title if not already included
+  if (config.schoolName && config.schoolName !== defaults.schoolName && !document.title.includes(config.schoolName)) {
+    document.title = \`\${document.title} — \${config.schoolName}\`;
+  }
+
+  // 3. Toggle technical verb counters and optional helper links
+  const counterIds = [
+    "hub-verb-badge",
+    "top-source-indicator",
+    "mole-pool-badge",
+    "pool-indicator"
+  ];
+
+  if (!config.showVerbCounts) {
+    counterIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add("hidden");
+      }
+    });
+
+    // Also hide elements marked with data-verb-count="true" (e.g. upload helper link)
+    document.querySelectorAll("[data-verb-count='true']").forEach((el) => {
+      el.classList.add("hidden");
+    });
+  }
+});
+`;
+    }
+
+    function updateOutputs() {
+      const values = getFormValues();
+
+      // Update live visual preview
+      document.getElementById('preview-subject').textContent = values.subject || 'Grammar Arcade';
+      document.getElementById('preview-level').textContent = values.levelBadge || 'CEFR A2 / B1';
+      document.getElementById('preview-footer').textContent =
+        values.footerText || 'Irregular Verbs Arcade • Built for interactive classrooms & self-study';
+
+      const counterEl = document.getElementById('preview-counter');
+      counterEl.classList.toggle('hidden', !values.showVerbCounts);
+
+      // Update generated code preview
+      document.getElementById('code-preview').textContent = buildConfigJsContent(values);
+    }
+
+    function showStatus(message, isSuccess = true) {
+      const banner = document.getElementById('status-banner');
+      banner.textContent = message;
+      banner.className = isSuccess
+        ? 'rounded-2xl p-3.5 text-sm font-bold text-center bg-emerald-50 border border-emerald-200 text-emerald-800'
+        : 'rounded-2xl p-3.5 text-sm font-bold text-center bg-red-50 border border-red-200 text-danger';
+      banner.classList.remove('hidden');
+
+      setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3200);
+    }
+
+    function copyConfigCode() {
+      const code = buildConfigJsContent(getFormValues());
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code)
+          .then(() => showStatus('config.js copied to clipboard! Paste it into your config.js file.', true))
+          .catch(() => showStatus('Could not copy automatically. Please select and copy the code above.', false));
+      } else {
+        showStatus('Clipboard API unavailable. Please select and copy the code above.', false);
+      }
+    }
+
+    function downloadConfigFile() {
+      const code = buildConfigJsContent(getFormValues());
+      const blob = new Blob([code], { type: 'application/javascript;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'config.js';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showStatus('config.js downloaded! Replace your existing config.js file in the project folder.', true);
+    }
+
+    function resetToDefaults() {
+      document.getElementById('cfg-schoolName').value = DEFAULTS.schoolName;
+      document.getElementById('cfg-subject').value = DEFAULTS.subject;
+      document.getElementById('cfg-levelBadge').value = DEFAULTS.levelBadge;
+      document.getElementById('cfg-footerText').value = DEFAULTS.footerText;
+      document.getElementById('cfg-showVerbCounts').checked = DEFAULTS.showVerbCounts;
+      updateOutputs();
+      showStatus('Form reset to default values.', true);
+    }
+  </script>
+</body>
+</html>
