@@ -11,20 +11,20 @@
 
 window.SCHOOL_CONFIG = {
   // Name of the school (used in browser tab titles and footer if needed)
-  schoolName: "IES Example",
+  schoolName: "IES El Sulfato Atómico",
 
   // Subject or department label shown in the top badge (e.g. "English")
   subject: "English",
 
   // Optional level or subtitle shown beside the subject (e.g. "4th ESO")
-  levelBadge: "4th ESO",
+  levelBadge: "2n ESO",
 
   // Footer text displayed at the bottom of the main menu (index.html)
-  footerText: "© 2026 IES Example — English Department",
+  footerText: "© 2026 IES El Sulfato Atómico",
 
   // Set to true to show technical verb counters & upload helper links,
   // or false to keep the interface clean for students.
-  showVerbCounts: false
+  showVerbCounts: true
 };
 
 /* ============================================================================
