@@ -28,6 +28,7 @@
   </script>
   <!-- Load shared verb database and localStorage persistence manager -->
   <script src="verbs.js"></script>
+  <script src="config.js"></script>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 md:p-8 selection:bg-blue-100 selection:text-blue-900">
 
@@ -48,9 +49,9 @@
     <section id="screen-setup" class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8 md:p-10 animate-pop">
       <div class="text-center mb-8">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider mb-3">
-          <span>Grammar Arcade</span>
+          <span data-config="subject">Grammar Arcade</span>
           <span>&bull;</span>
-          <span>CEFR A2 / B1</span>
+          <span data-config="levelBadge">CEFR A2 / B1</span>
         </div>
         <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-slate-900">
           Noughts and Crosses: <span class="text-playerX">Irregular</span> <span class="text-playerO">Verbs</span>
@@ -141,7 +142,7 @@
           Start
         </button>
 
-        <p class="text-center text-xs font-medium text-slate-400">
+        <p data-verb-count="true" class="text-center text-xs font-medium text-slate-400">
           Need to upload a custom verb list? Use <a href="index.html" class="underline hover:text-slate-600 font-semibold">Manage Verbs</a> in the Main Menu.
         </p>
       </div>
